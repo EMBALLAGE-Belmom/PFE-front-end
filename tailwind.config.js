@@ -1,5 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+    darkMode: 'class', // or 'media' if you prefer
+
   content: [
     './app/**/*.{js,ts,jsx,tsx}', // Next.js app directory
     './pages/**/*.{js,ts,jsx,tsx}', // If using pages directory
