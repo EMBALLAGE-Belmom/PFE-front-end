@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { getFabrications, logout } from '../lib/api';
 import { useRouter } from 'next/navigation';
 import Navbar_Dashboard from '@/components/Navbar_Dashboard';
-
+import "@/app/fabrications/page.css"
 export default function Fabrications() {
   const [fabrications, setFabrications] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -62,7 +62,7 @@ export default function Fabrications() {
   return (
     <div>
       <Navbar_Dashboard link="" logout={handleLogout}/>
-      <div className="p-4">
+      <div className="dark:bg-gray-900 p-4 height-100">
         <div className="mb-4 flex gap-4 items-center">
           <input
             type="text"

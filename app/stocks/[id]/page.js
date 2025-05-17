@@ -47,11 +47,10 @@ export default function StockDetail() {
   return (
     <div>
       <Navbar_Dashboard link="/dashboard" logout={handleLogout}/>
-            <Button onClick={() => router.push('/fabrications')} pill>Retournez à fabrications</Button>
+            <Button  onClick={() => router.push('/stocks')} pill>Retournez à liste des transactions</Button>
+        <div className="max-w-4xl mx-auto p-4">
       <Card>
-        <pre>
-         
-        </pre>
+        
       <h1>Stock Details</h1>
       <p><strong>Product:</strong> {stock.Produit.Référence}</p>
       <p><strong>Product:</strong> {stock.Produit.prix_unitaire} MAD </p>
@@ -65,7 +64,8 @@ export default function StockDetail() {
         <p><strong>Linked Command:</strong> {stock.linked_command_name}</p>
       )}
       {error && <p style={{ color: 'red' }}>{error}</p>}
-      </Card>
+      </Card></div>
+      
     </div>
   );
 }

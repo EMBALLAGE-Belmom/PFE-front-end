@@ -79,4 +79,10 @@ export const getFabricationById = async (id) => {
   return response.data;
 };
 
+// Add contact form submission function
+export const submitContactForm = async (formData) => {
+  const response = await api.post('clients/contacts/', formData);
+  return response.data;
+
+};
 export default api;

@@ -1,5 +1,10 @@
-
-import { Navbar, NavbarBrand, NavbarCollapse, NavbarLink, NavbarToggle } from "flowbite-react";
+import {
+  Navbar,
+  NavbarBrand,
+  NavbarCollapse,
+  NavbarLink,
+  NavbarToggle,
+} from "flowbite-react";
 import Link from "next/link";
 
 export default function Component(props) {
@@ -7,7 +12,7 @@ export default function Component(props) {
     <Navbar fluid rounded>
       <NavbarBrand as={Link} href={props.link}>
         <span className="self-center whitespace-nowrap text-xl font-semibold dark:text-white">
-            Atlantic Diffusion
+          Atlantic Diffusion
         </span>
       </NavbarBrand>
       <NavbarToggle />

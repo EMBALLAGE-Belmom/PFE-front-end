@@ -6,9 +6,8 @@ import { useRouter } from 'next/navigation';
 import { Card } from 'flowbite-react';
 import Navbar_Dashboard from '@/components/Navbar_Dashboard';
 import dynamic from 'next/dynamic';
-
+import "@/app/dashboard/page.css";    
 import 'simple-datatables/dist/style.css';
-
 // Dynamically import ApexCharts (SSR-safe)
 const ApexChart = dynamic(() => import('react-apexcharts'), { ssr: false });
 
@@ -16,7 +15,46 @@ export default function Dashboard() {
   const [stocks, setStocks] = useState([]);
   const [profile, setProfile] = useState(null);
   const [error, setError] = useState('');
+  const [isDarkMode, setIsDarkMode] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    // Function to check if dark mode is active based on system preference and/or class
+    const checkDarkMode = () => {
+      // Check for system preference
+      const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      // Check if the page has .dark class (for manual override)
+      const pageHasDarkClass = document.documentElement.classList.contains('dark');
+      
+      // Set dark mode if either system prefers it or page has the class
+      setIsDarkMode(systemPrefersDark || pageHasDarkClass);
+    };
+
+    // Initial check
+    checkDarkMode();
+
+    // Listen for system preference changes
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = () => checkDarkMode();
+    mediaQuery.addEventListener('change', handleChange);
+
+    // Also set up mutation observer to watch for dark mode class changes
+    const observer = new MutationObserver(mutations => {
+      mutations.forEach(mutation => {
+        if (mutation.attributeName === 'class') {
+          checkDarkMode();
+        }
+      });
+    });
+
+    observer.observe(document.documentElement, { attributes: true });
+
+    // Clean up listeners on component unmount
+    return () => {
+      mediaQuery.removeEventListener('change', handleChange);
+      observer.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -45,7 +83,7 @@ export default function Dashboard() {
     {
       name: 'Stock Quantity',
       data: stocks.map((stock) => stock.quantite),
-      color: '#1A56DB', // Tailwind blue-700
+      color: isDarkMode ? '#60A5FA' : '#1A56DB', // Blue-400 for dark mode, Blue-700 for light mode
     },
   ];
 
@@ -61,20 +99,22 @@ export default function Dashboard() {
       toolbar: {
         show: false,
       },
+      background: 'transparent', // Use transparent to inherit from container
     },
     tooltip: {
       enabled: true,
       x: {
         show: false,
       },
+      theme: isDarkMode ? 'dark' : 'light',
     },
     fill: {
       type: 'gradient',
       gradient: {
         opacityFrom: 0.55,
         opacityTo: 0,
-        shade: '#1C64F2',
-        gradientToColors: ['#1C64F2'],
+        shade: isDarkMode ? '#60A5FA' : '#1C64F2', // Blue-400 for dark mode
+        gradientToColors: [isDarkMode ? '#60A5FA' : '#1C64F2'],
       },
     },
     dataLabels: {
@@ -83,30 +123,45 @@ export default function Dashboard() {
     stroke: {
       width: 6,
       curve: 'smooth',
+      colors: [isDarkMode ? '#60A5FA' : '#1C64F2'], // Match with series color
     },
     grid: {
-      show: false,
+      show: true,
       strokeDashArray: 4,
       padding: {
         left: 2,
         right: 2,
         top: 0,
       },
+      borderColor: isDarkMode ? '#374151' : '#E5E7EB', // Gray-700 for dark mode, Gray-200 for light
     },
     xaxis: {
       categories: chartCategories,
       labels: {
-        show: false,
+        show: true,
+        style: {
+          colors: isDarkMode ? '#D1D5DB' : '#6B7280', // Gray-300 for dark mode, Gray-500 for light
+          fontSize: '12px',
+        },
+        rotateAlways: false,
+        hideOverlappingLabels: true,
+        trim: true,
+        maxHeight: 120,
       },
       axisBorder: {
         show: false,
       },
       axisTicks: {
-        show: false,
+        show: true,
       },
     },
     yaxis: {
-      show: false,
+      show: true,
+      labels: {
+        style: {
+          colors: isDarkMode ? '#D1D5DB' : '#6B7280', // Gray-300 for dark mode, Gray-500 for light
+        },
+      },
     },
   };
 
@@ -130,7 +185,8 @@ export default function Dashboard() {
       </div>
 
       {/* 📈 ApexCharts Area Chart */}
-      <Card className="p-6 shadow-md bg-white dark:bg-gray-800 mb-6">
+      <div className='w-full place-content-center place-items-center'>
+      <Card className="p-6 shadow-md bg-white dark:bg-gray-800 mb-6 card-chart">
         <div className="mb-4">
           <h5 className="text-lg font-semibold text-gray-900 dark:text-white">
             Stock Quantities Over Products
@@ -144,22 +200,75 @@ export default function Dashboard() {
         </div>
       </Card>
 
-      {/* 🧾 Stock Transactions */}
-      <div className="p-4">
-        <h2 className="text-xl font-semibold mb-2">Stock Transactions</h2>
-        <ul className="space-y-2 mb-6">
-          {stocks.map((stock) => (
-            <li
-              key={stock.id}
-              className="p-3 bg-gray-100 dark:bg-gray-800 rounded-lg shadow-sm"
-            >
-              <span className="font-medium">{stock.Produit?.Référence ?? 'N/A'}</span> –{' '}
-              {stock.Movement} – {stock.quantite} units
-            </li>
-          ))}
-        </ul>
+     </div>
 
-        {error && <p className="text-red-600 mt-4">{error}</p>}
+
+     
+<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
+    <Card href="#" className="max-w-sm w-full">
+      <h5 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+       Gestion de Produits
+      </h5>
+      <p className="font-normal text-gray-700 dark:text-gray-400">
+        Here are the biggest enterprise technology acquisitions of 2021 so far, in reverse chronological order.
+      </p>
+    </Card>  
+    <Card href="#" className="max-w-sm">
+      <h5 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+       Gestion de stock
+      </h5>
+      <p className="font-normal text-gray-700 dark:text-gray-400">
+        Here are the biggest enterprise technology acquisitions of 2021 so far, in reverse chronological order.
+      </p>
+    </Card>  <Card href="#" className="max-w-sm">
+      <h5 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+       Gestion de commandes de ventes
+      </h5>
+      <p className="font-normal text-gray-700 dark:text-gray-400">
+        Here are the biggest enterprise technology acquisitions of 2021 so far, in reverse chronological order.
+      </p>
+    </Card> 
+     <Card href="#" className="max-w-sm">
+      <h5 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+       Gestion de commandes d'achats
+      </h5>
+      <p className="font-normal text-gray-700 dark:text-gray-400">
+        Here are the biggest enterprise technology acquisitions of 2021 so far, in reverse chronological order.
+      </p>
+    </Card>  
+    <Card href="#" className="max-w-sm">
+      <h5 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+       Gestion de Fabrications
+      </h5>
+      <p className="font-normal text-gray-700 dark:text-gray-400">
+        Here are the biggest enterprise technology acquisitions of 2021 so far, in reverse chronological order.
+      </p>
+    </Card>  
+    <Card href="#" className="max-w-sm">
+      <h5 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+       Gestion des clients 
+      </h5>
+      <p className="font-normal text-gray-700 dark:text-gray-400">
+        Here are the biggest enterprise technology acquisitions of 2021 so far, in reverse chronological order.
+      </p>
+    </Card>
+    <Card href="#" className="max-w-sm">
+      <h5 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+       Gestion des Fournisseurs
+      </h5>
+      <p className="font-normal text-gray-700 dark:text-gray-400">
+        Here are the biggest enterprise technology acquisitions of 2021 so far, in reverse chronological order.
+      </p>
+    </Card>
+        <Card href="#" className="max-w-sm">
+      <h5 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+       Gestion des déchets
+      </h5>
+      <p className="font-normal text-gray-700 dark:text-gray-400">
+        Here are the biggest enterprise technology acquisitions of 2021 so far, in reverse chronological order.
+      </p>
+    </Card>
+
       </div>
     </div>
   );

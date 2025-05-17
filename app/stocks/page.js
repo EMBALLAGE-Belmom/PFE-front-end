@@ -6,8 +6,6 @@ import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { Button, Dropdown, DropdownItem } from 'flowbite-react';
 import Navbar_Dashboard from '@/components/Navbar_Dashboard';
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
 import Papa from 'papaparse';
 
 export default function Stocks() {
@@ -67,11 +65,11 @@ export default function Stocks() {
   const handleExport = async (format) => {
     if (filteredStocks.length === 0) {
       setError('No data to export');
-      setTimeout(() => setError(''), 3000); // Clear error after 3 seconds
+      setTimeout(() => setError(''), 3000);
       return;
     }
 
-    setLoading(true); // Show loading state
+    setLoading(true);
     try {
       if (format === 'csv') {
         const csvData = filteredStocks.map((stock) => ({
@@ -82,78 +80,30 @@ export default function Stocks() {
           Date: new Date(stock.date_mouvement).toLocaleDateString() || 'N/A',
           Heure: new Date(stock.date_mouvement).toLocaleTimeString() || 'N/A',
           Commande: stock.linked_command_name || '',
-          Cost: stock.Produit?.cost ?? 'N/A', // Updated to use Produit.cost
-          'Quantité du stock': stock.Produit?.quantite ?? 'N/A', // Produit Quantité
+          Cost: stock.Produit?.cost ?? 'N/A',
+          'Quantité du stock': stock.Produit?.quantite ?? 'N/A',
         }));
 
         const csv = Papa.unparse(csvData, {
-          quotes: true, // Ensure fields with commas are quoted
-          delimiter: ',', // Standard CSV delimiter
-          header: true, // Include headers
-          encoding: 'utf-8', // Support special characters
+          quotes: true,
+          delimiter: ',',
+          header: true,
+          encoding: 'utf-8',
         });
 
-        const BOM = '\uFEFF'; // UTF-8 BOM for Excel compatibility
+        const BOM = '\uFEFF';
         const blob = new Blob([BOM + csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
         link.download = `stocks_${new Date().toISOString().split('T')[0]}.csv`;
         link.click();
-        URL.revokeObjectURL(link.href); // Clean up
-      } else if (format === 'pdf') {
-        const doc = new jsPDF({
-          orientation: 'portrait',
-          unit: 'mm',
-          format: 'a4',
-        });
-
-        // Set default font (Helvetica supports basic Latin characters)
-        doc.setFont('Helvetica', 'normal');
-        doc.setFontSize(14);
-        doc.text('Stock Transactions', 14, 10);
-
-        const rows = filteredStocks.map((stock) => [
-          stock.Produit?.Référence || 'N/A',
-          stock.Produit?.nom || 'N/A',
-          stock.Movement || 'N/A',
-          stock.quantite ?? 0,
-          new Date(stock.date_mouvement).toLocaleDateString() || 'N/A',
-          stock.linked_command_name || '',
-          stock.Produit?.cost ?? 'N/A', // Updated to use Produit.cost
-          stock.Produit?.quantite ?? 'N/A', // Produit Quantité
-        ]);
-
-        doc.autoTable({
-          head: [['Référence', 'Nom', 'Mouvement', 'Quantité', 'Date', 'Commande', 'Cost', 'Quantité du stock']], // Updated headers
-          body: rows,
-          startY: 20,
-          styles: { fontSize: 8, cellPadding: 2, overflow: 'linebreak' }, // Prevent text overflow
-          columnStyles: {
-            0: { cellWidth: 25 }, // Référence
-            1: { cellWidth: 40 }, // Nom (wider for long names)
-            2: { cellWidth: 20 }, // Mouvement
-            3: { cellWidth: 15 }, // Quantité
-            4: { cellWidth: 20 }, // Date
-            5: { cellWidth: 25 }, // Commande
-            6: { cellWidth: 15 }, // Cost
-            7: { cellWidth: 20 }, // Quantité du stock
-          },
-          margin: { top: 20, left: 14, right: 14 },
-          didParseCell: (data) => {
-            // Normalize Unicode characters
-            data.cell.text = data.cell.text.map((text) =>
-              text.normalize('NFC')
-            );
-          },
-        });
-
-        doc.save(`stocks_${new Date().toISOString().split('T')[0]}.pdf`);
+        URL.revokeObjectURL(link.href);
       }
     } catch (err) {
-      setError(`Failed to export ${format.toUpperCase()}: ${err.message}`);
+      setError(`Failed to export CSV: ${err.message}`);
       setTimeout(() => setError(''), 3000);
     } finally {
-      setLoading(false); // Hide loading state
+      setLoading(false);
     }
   };
 
@@ -187,7 +137,6 @@ export default function Stocks() {
             <h1 className="text-2xl font-bold">Stock Transactions</h1>
             <Dropdown label={loading ? 'Exporting...' : 'Export'} pill disabled={loading}>
               <DropdownItem onClick={() => handleExport('csv')}>Export as CSV</DropdownItem>
-              <DropdownItem onClick={() => handleExport('pdf')}>Export as PDF</DropdownItem>
             </Dropdown>
           </div>
 
@@ -211,7 +160,7 @@ export default function Stocks() {
             </select>
             <input
               type="date"
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-lg text-sm text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white appreciating dark:bg-gray-700 rounded-lg text-sm text-gray-900 dark:text-white"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
             />
