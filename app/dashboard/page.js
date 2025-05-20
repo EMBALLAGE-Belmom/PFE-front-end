@@ -230,7 +230,7 @@ export default function Dashboard() {
     </Card> 
      <Card href="#" className="max-w-sm">
       <h5 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-       Gestion de commandes d'achats
+       Gestion de commandes d&apos;achats
       </h5>
       <p className="font-normal text-gray-700 dark:text-gray-400">
         Here are the biggest enterprise technology acquisitions of 2021 so far, in reverse chronological order.
@@ -244,7 +244,8 @@ export default function Dashboard() {
         Here are the biggest enterprise technology acquisitions of 2021 so far, in reverse chronological order.
       </p>
     </Card>  
-    <Card href="#" className="max-w-sm">
+
+    <Card href='#' onClick={()=>{return router.push('/Clients')}} className="max-w-sm">
       <h5 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
        Gestion des clients 
       </h5>

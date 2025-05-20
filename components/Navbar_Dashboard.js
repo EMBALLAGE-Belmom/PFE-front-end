@@ -20,7 +20,7 @@ export default function Navbar_Dashboard(props) {
           Fabrications
         </NavbarLink>
         <NavbarLink href="/stocks">Stocks</NavbarLink>
-        <NavbarLink href="#">Commandes D'achats</NavbarLink>
+        <NavbarLink href="#">Commandes D&apos;achats</NavbarLink>
         <NavbarLink href="#">Commandes de ventes  </NavbarLink>
        <NavbarLink onClick={props.logout}><Button color="red" pill>Logout</Button></NavbarLink>
 

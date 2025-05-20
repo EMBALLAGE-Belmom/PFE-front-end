@@ -2,7 +2,6 @@
 import Component from "@/components/Navbar";
 import ImageCarousel from '@/components/Carousel/ImageCarousel';
 import ServicesSection from '@/components/Card/ServicesSection';
-import NosClientsSlider from '@/components/Card/NosClientsSlider';
 import Footer from "@/components/Footer"
 import ClientCardSection from "@/components/ClientCardSection";
 import Contact from  '@/components/Contact/Contact/ContactForm'

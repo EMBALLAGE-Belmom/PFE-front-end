@@ -1,5 +1,5 @@
 'use client';
-
+import Image from 'next/image';
 import { Carousel } from 'flowbite-react';
 import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
@@ -16,17 +16,17 @@ export default function ImageCarousel() {
 
   const slides = [
     {
-      image: '/images/image1.jpg',
+      image: '',
       title: 'Plage tropicale',
       subtitle: 'Un moment de détente au bord de la mer',
     },
     {
-      image: '/images/image2.jpg',
+      image: '',
       title: 'Montagne enneigée',
       subtitle: 'Explorez les sommets majestueux',
     },
     {
-      image: '/images/image3.jpg',
+      image: '',
       title: 'Forêt brumeuse',
       subtitle: 'Respirez la nature profonde',
     },
@@ -60,7 +60,7 @@ export default function ImageCarousel() {
       >
         {slides.map((slide, index) => (
           <div key={index} className="relative w-full h-full">
-            <img
+            <Image
               src={slide.image}
               alt={slide.title}
               className="absolute block w-full h-full object-cover top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"

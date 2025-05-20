@@ -1,4 +1,3 @@
-// components/PageTransition.js
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
@@ -9,8 +8,7 @@ export default function PageTransition({ children }) {
   const currentPathname = usePathname(); // Gets the current URL path
   const animationContainerRef = useRef(null);
 
-  // `contentKey` stores the pathname for which the `displayChildren` are valid.
-  // This helps determine if a page transition (path change) has occurred.
+  
   const [contentKey, setContentKey] = useState(currentPathname);
   // `displayChildren` are the actual React nodes being rendered. This state
   // allows us to keep the old page content visible during its exit animation.

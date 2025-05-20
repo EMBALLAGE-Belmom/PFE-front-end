@@ -1,6 +1,6 @@
 'use client';
 
-import { getStocks, getProfile, logout } from '../lib/api';
+import { getStocks, getProfile, logout } from '@/app/lib/api';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
