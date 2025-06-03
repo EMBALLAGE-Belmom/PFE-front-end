@@ -3,12 +3,13 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import axios from 'axios';
-import { Button, Label, TextInput, Card } from 'flowbite-react';
+import { Button, Label, TextInput, Card, Alert } from 'flowbite-react'; // Ensure Alert is imported
 import { HiOutlineExclamationCircle, HiOutlinePencil } from 'react-icons/hi';
 import SearchableSelect from '@/components/SearchableSelect';
 import "@/app/fabrications/modify/[id]/page.css";
 import { logout } from "@/app/lib/api";
 import Navbar_Dashboard from '@/components/Navbar_Dashboard';
+import Link from 'next/link';
 
 export default function FabricationModifyForm() {
   const router = useRouter();
@@ -20,13 +21,15 @@ export default function FabricationModifyForm() {
     Type: ''
   });
   const [products, setProducts] = useState([]);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [errorMessage, setErrorMessage] = useState(''); // Renamed for clarity
+  const [showErrorAlert, setShowErrorAlert] = useState(false); // State for error alert visibility
+  const [successMessage, setSuccessMessage] = useState(''); // Renamed for clarity
+  const [showSuccessAlert, setShowSuccessAlert] = useState(false); // State for success alert visibility
   const [isLoading, setIsLoading] = useState(false);
 
   // Options for Type field
   const typeOptions = [
-    { value: '', label: 'Select a type' },
+    { value: '', label: 'Sélectionner un type' },
     { value: 'Produit Semi-Fini', label: 'Produit Semi-Fini' },
     { value: 'Matière Première', label: 'Matière Première' }
   ];
@@ -39,7 +42,6 @@ export default function FabricationModifyForm() {
       return;
     }
 
-    // Fetch products
     const fetchProducts = async () => {
       try {
         const response = await axios.get('http://127.0.0.1:8000/api/produits/', {
@@ -51,11 +53,14 @@ export default function FabricationModifyForm() {
         }));
         setProducts(productOptions);
       } catch (err) {
-        setError('Failed to fetch products');
+        setErrorMessage('Échec de la récupération des produits.'); // Set error message
+        setShowErrorAlert(true); // Show error alert
+        if(err.response?.status === 401) {
+          router.push('/login');
+        }
       }
     };
 
-    // Fetch fabrication data
     const fetchFabrication = async () => {
       try {
         const response = await axios.get(`http://127.0.0.1:8000/api/fabrications/${id}/`, {
@@ -68,7 +73,11 @@ export default function FabricationModifyForm() {
           Type: response.data.Type
         });
       } catch (err) {
-        setError('Failed to fetch fabrication data');
+        setErrorMessage('Échec de la récupération des données de fabrication.'); // Set error message
+        setShowErrorAlert(true); // Show error alert
+        if(err.response?.status === 401) {
+          router.push('/login');
+        }
       }
     };
 
@@ -86,8 +95,10 @@ export default function FabricationModifyForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setSuccess('');
+    setErrorMessage(''); // Clear previous error
+    setShowErrorAlert(false); // Hide previous error alert
+    setSuccessMessage(''); // Clear previous success
+    setShowSuccessAlert(false); // Hide previous success alert
     setIsLoading(true);
 
     const token = localStorage.getItem('accessToken');
@@ -112,10 +123,23 @@ export default function FabricationModifyForm() {
           }
         }
       );
-      setSuccess('Fabrication updated successfully!');
-      router.push('/fabrications'); // Redirect to fabrications list or desired route
+      
+      // Set success message and show alert
+      setSuccessMessage('Fabrication mise à jour avec succès !');
+      setShowSuccessAlert(true);
+
+      // Automatically hide the success alert after 3 seconds and then navigate
+      setTimeout(() => {
+        setShowSuccessAlert(false);
+        setSuccessMessage('');
+        router.push('/fabrications'); // Redirect to fabrications list or desired route
+      }, 3000); // 3 seconds
+      
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to update fabrication');
+      // Set error message and show alert
+      setErrorMessage(err.response?.data?.detail || 'Échec de la mise à jour de la fabrication.');
+      setShowErrorAlert(true);
+      // Don't navigate on error, let the user see the error message
     } finally {
       setIsLoading(false);
     }
@@ -123,7 +147,7 @@ export default function FabricationModifyForm() {
 
   const handleLogout = () => {
     logout();
-    return router.push("/login");
+    router.push("/login");
   };
 
   return (
@@ -131,27 +155,34 @@ export default function FabricationModifyForm() {
       <Navbar_Dashboard link="" logout={handleLogout} />
       <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50 dark:bg-gray-900">
         <Card className="w-full max-w-md shadow-lg">
+          <Link href={`/fabrications`}> {/* Changed link to go to the main list */}
+            <Button>Retourner à la liste des fabrications</Button>
+          </Link>
           <div className="space-y-6">
             <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
-              Modify Fabrication
+              Modifier la Fabrication
             </h2>
 
-            {error && (
-              <div className="p-3 text-sm text-red-700 bg-red-100 rounded-lg dark:bg-red-900/30 dark:text-red-400 flex items-center">
+            {/* Error Alert */}
+            {showErrorAlert && (
+              <Alert color="failure" onDismiss={() => { setErrorMessage(''); setShowErrorAlert(false); }} className="p-3">
                 <HiOutlineExclamationCircle className="mr-2 h-5 w-5" />
-                <span>{error}</span>
-              </div>
+                <span>{errorMessage}</span>
+              </Alert>
             )}
 
-            {success && (
-              <div className="p-3 text-sm text-green-700 bg-green-100 rounded-lg dark:bg-green-900/30 dark:text-green-400 flex items-center">
-                <span>{success}</span>
-              </div>
+            {/* Success Alert */}
+            {showSuccessAlert && (
+              <Alert color="success" withBorderAccent onDismiss={() => { setSuccessMessage(''); setShowSuccessAlert(false); }} className="p-3">
+                <span>
+                  <span className="font-medium">Succès !</span> {successMessage}
+                </span>
+              </Alert>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <Label htmlFor="Produit" value="Product" className="text-gray-700 dark:text-gray-300" />
+                <Label htmlFor="Produit" value="Produit" className="text-gray-700 dark:text-gray-300" />
                 <div className="mt-1">
                   <SearchableSelect
                     id="Produit"
@@ -159,7 +190,7 @@ export default function FabricationModifyForm() {
                     value={formData.Produit}
                     onChange={handleInputChange}
                     options={products}
-                    placeholder="Select a product"
+                    placeholder="Sélectionner un produit"
                     required
                     className="w-full"
                   />
@@ -167,7 +198,7 @@ export default function FabricationModifyForm() {
               </div>
 
               <div>
-                <Label htmlFor="Produit_Fabriqué" value="Manufactured Product" className="text-gray-700 dark:text-gray-300" />
+                <Label htmlFor="Produit_Fabriqué" value="Produit Fabriqué" className="text-gray-700 dark:text-gray-300" />
                 <div className="mt-1">
                   <SearchableSelect
                     id="Produit_Fabriqué"
@@ -175,7 +206,7 @@ export default function FabricationModifyForm() {
                     value={formData.Produit_Fabriqué}
                     onChange={handleInputChange}
                     options={products}
-                    placeholder="Select a manufactured product"
+                    placeholder="Sélectionner un produit fabriqué"
                     required
                     className="w-full"
                   />
@@ -183,7 +214,7 @@ export default function FabricationModifyForm() {
               </div>
 
               <div>
-                <Label htmlFor="Quantité" value="Quantity" className="text-gray-700 dark:text-gray-300" />
+                <Label htmlFor="Quantité" value="Quantité" className="text-gray-700 dark:text-gray-300" />
                 <div className="mt-1">
                   <TextInput
                     id="Quantité"
@@ -193,7 +224,7 @@ export default function FabricationModifyForm() {
                     onChange={handleInputChange}
                     required
                     min="1"
-                    placeholder="Enter quantity"
+                    placeholder="Entrez la quantité"
                     className="w-full"
                   />
                 </div>
@@ -208,7 +239,7 @@ export default function FabricationModifyForm() {
                     value={formData.Type}
                     onChange={handleInputChange}
                     options={typeOptions}
-                    placeholder="Select a type"
+                    placeholder="Sélectionner un type"
                     required
                     className="w-full"
                   />
@@ -224,12 +255,12 @@ export default function FabricationModifyForm() {
                 {isLoading ? (
                   <div className="flex items-center justify-center">
                     <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                    <span>Updating...</span>
+                    <span>Mise à jour en cours...</span>
                   </div>
                 ) : (
                   <div className="flex items-center justify-center">
                     <HiOutlinePencil className="mr-2 h-5 w-5" />
-                    <span>Update Fabrication</span>
+                    <span>Mettre à jour la Fabrication</span>
                   </div>
                 )}
               </Button>

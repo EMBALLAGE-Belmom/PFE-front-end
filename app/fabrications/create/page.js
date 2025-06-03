@@ -3,12 +3,14 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
-import { Button, Label, TextInput, Card } from 'flowbite-react';
+import { Button, Label, TextInput, Card, Alert } from 'flowbite-react'; // Import Alert here
 import { HiOutlineExclamationCircle, HiOutlinePlus } from 'react-icons/hi';
 import SearchableSelect from '@/components/SearchableSelect';
-import "@/app/fabrications/create/page.css"
-import {logout} from "@/app/lib/api"
+import "@/app/fabrications/create/page.css";
+import { logout } from "@/app/lib/api";
 import Navbar_Dashboard from '@/components/Navbar_Dashboard';
+import Link from 'next/link';
+
 export default function FabricationForm() {
   const router = useRouter();
   const [formData, setFormData] = useState({
@@ -20,10 +22,13 @@ export default function FabricationForm() {
   const [products, setProducts] = useState([]);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  // State for success alert
+  const [showSuccessAlert, setShowSuccessAlert] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
 
   // Options for Type field
   const typeOptions = [
-    { value: '', label: 'Select a type' },
+    { value: '', label: 'Sélectionner un type' },
     { value: 'Produit Semi-Fini', label: 'Produit Semi-Fini' },
     { value: 'Matière Première', label: 'Matière Première' }
   ];
@@ -49,7 +54,10 @@ export default function FabricationForm() {
         }));
         setProducts(productOptions);
       } catch (err) {
-        setError('Failed to fetch products');
+        setError('Échec de la récupération des produits');
+        if (err.response?.status === 401) {
+          router.push('/login');
+        }
       }
     };
 
@@ -67,6 +75,7 @@ export default function FabricationForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setShowSuccessAlert(false); // Hide any previous alerts
     setIsLoading(true);
 
     const token = localStorage.getItem('accessToken');
@@ -98,122 +107,151 @@ export default function FabricationForm() {
         Quantité: '',
         Type: ''
       });
-      alert('Fabrication created successfully!');
+      
+      // Set success message and show alert
+      setSuccessMessage('Fabrication créée avec succès !');
+      setShowSuccessAlert(true);
+
+      // Automatically hide the success alert after 3 seconds
+      setTimeout(() => {
+        setShowSuccessAlert(false);
+        setSuccessMessage(''); // Clear message
+        router.push('/fabrications'); // Navigate after the alert is shown for a moment
+      }, 3000); // 3 seconds
+      
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to create fabrication');
+      setError(err.response?.data?.detail || 'Échec de la création de la fabrication');
     } finally {
       setIsLoading(false);
     }
   };
-  const handleLogout=()=>{
+
+  const handleLogout = () => {
     logout();
-    return router.push("/login")
-  }
+    return router.push("/login");
+  };
+
   return (
     <div>
-      <Navbar_Dashboard link="" logout={handleLogout}/>
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50 dark:bg-gray-900">
-      <Card className="w-full max-w-md shadow-lg">
-        <div className="space-y-6">
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
-            Create Fabrication
-          </h2>
-          
-          {error && (
-            <div className="p-3 text-sm text-red-700 bg-red-100 rounded-lg dark:bg-red-900/30 dark:text-red-400 flex items-center">
-              <HiOutlineExclamationCircle className="mr-2 h-5 w-5" />
-              <span>{error}</span>
-            </div>
-          )}
-          
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <Label htmlFor="Produit" value="Product" className="text-gray-700 dark:text-gray-300" />
-              <div className="mt-1">
-                <SearchableSelect
-                  id="Produit"
-                  name="Produit"
-                  value={formData.Produit}
-                  onChange={handleInputChange}
-                  options={products}
-                  placeholder="Select a product"
-                  required
-                  className="w-full"
-                />
-              </div>
-            </div>
+      <Navbar_Dashboard link="" logout={handleLogout} />
+      <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50 dark:bg-gray-900">
+        <Card className="w-full max-w-md shadow-lg">
+          <Link href="/fabrications">
+            <Button>Retourner à la liste des fabrications</Button> {/* Changed text for clarity */}
+          </Link>
+          <div className="space-y-6">
+            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
+              Créer une Fabrication
+            </h2>
 
-            <div>
-              <Label htmlFor="Produit_Fabriqué" value="Manufactured Product" className="text-gray-700 dark:text-gray-300" />
-              <div className="mt-1">
-                <SearchableSelect
-                  id="Produit_Fabriqué"
-                  name="Produit_Fabriqué"
-                  value={formData.Produit_Fabriqué}
-                  onChange={handleInputChange}
-                  options={products}
-                  placeholder="Select a manufactured product"
-                  required
-                  className="w-full"
-                />
-              </div>
-            </div>
+            {/* Error Alert */}
+            {error && (
+              <Alert color="failure" onDismiss={() => setError('')} className="p-3"> {/* Added onDismiss for manual close */}
+                <HiOutlineExclamationCircle className="mr-2 h-5 w-5" />
+                <span>{error}</span>
+              </Alert>
+            )}
 
-            <div>
-              <Label htmlFor="Quantité" value="Quantity" className="text-gray-700 dark:text-gray-300" />
-              <div className="mt-1">
-                <TextInput
-                  id="Quantité"
-                  name="Quantité"
-                  type="number"
-                  value={formData.Quantité}
-                  onChange={handleInputChange}
-                  required
-                  min="1"
-                  placeholder="Enter quantity"
-                  className="w-full"
-                />
-              </div>
-            </div>
+            {/* Success Alert - Conditionally rendered based on state */}
+            {showSuccessAlert && (
+              <Alert color="success" withBorderAccent onDismiss={() => setShowSuccessAlert(false)} className="p-3">
+                <span>
+                  <span className="font-medium">Succès !</span> {successMessage}
+                </span>
+              </Alert>
+            )}
 
-            <div>
-              <Label htmlFor="Type" value="Type" className="text-gray-700 dark:text-gray-300" />
-              <div className="mt-1">
-                <SearchableSelect
-                  id="Type"
-                  name="Type"
-                  value={formData.Type}
-                  onChange={handleInputChange}
-                  options={typeOptions}
-                  placeholder="Select a type"
-                  required
-                  className="w-full"
-                />
-              </div>
-            </div>
-
-            <Button
-              type="submit"
-              disabled={isLoading}
-              color="blue"
-              className="w-full transition-all duration-200"
-            >
-              {isLoading ? (
-                <div className="flex items-center justify-center">
-                  <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                  <span>Creating...</span>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label htmlFor="Produit" value="Produit" className="text-gray-700 dark:text-gray-300" />
+                <div className="mt-1">
+                  <SearchableSelect
+                    id="Produit"
+                    name="Produit"
+                    tooltipContent="Sélectionner un produit depuis lequel on peut fabriquer"
+                    value={formData.Produit}
+                    onChange={handleInputChange}
+                    options={products}
+                    placeholder="Sélectionner un produit"
+                    required
+                    className="w-full"
+                  />
                 </div>
-              ) : (
-                <div className="flex items-center justify-center">
-                  <HiOutlinePlus className="mr-2 h-5 w-5" />
-                  <span>Create Fabrication</span>
+              </div>
+
+              <div>
+                <Label htmlFor="Produit_Fabriqué" value="Produit Fabriqué" className="text-gray-700 dark:text-gray-300" />
+                <div className="mt-1">
+                  <SearchableSelect
+                    id="Produit_Fabriqué"
+                    name="Produit_Fabriqué"
+                    value={formData.Produit_Fabriqué}
+                    onChange={handleInputChange}
+                    options={products}
+                    tooltipContent="Sélectionner un produit à fabriquer"
+                    placeholder="Sélectionner un produit fabriqué"
+                    required
+                    className="w-full"
+                  />
                 </div>
-              )}
-            </Button>
-          </form>
-        </div>
-      </Card>
-    </div>
+              </div>
+
+              <div>
+                <Label htmlFor="Quantité" value="Quantité" className="text-gray-700 dark:text-gray-300" />
+                <div className="mt-1">
+                  <TextInput
+                    id="Quantité"
+                    name="Quantité"
+                    type="number"
+                    value={formData.Quantité}
+                    onChange={handleInputChange}
+                    required
+                    min="1"
+                    placeholder="Entrez la quantité"
+                    className="w-full"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="Type" value="Type" className="text-gray-700 dark:text-gray-300" />
+                <div className="mt-1">
+                  <SearchableSelect
+                    id="Type"
+                    name="Type"
+                    value={formData.Type}
+                    onChange={handleInputChange}
+                    options={typeOptions}
+                    placeholder="Sélectionner un type"
+                    tooltipContent="Sélectionner le type de produit depuis lequel on va fabriquer"
+                    required
+                    className="w-full"
+                  />
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isLoading}
+                color="blue"
+                className="w-full transition-all duration-200"
+              >
+                {isLoading ? (
+                  <div className="flex items-center justify-center">
+                    <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                    <span>Création en cours...</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-center">
+                    <HiOutlinePlus className="mr-2 h-5 w-5" />
+                    <span>Créer la Fabrication</span>
+                  </div>
+                )}
+              </Button>
+            </form>
+          </div>
+        </Card>
+      </div>
     </div>
   );
 }

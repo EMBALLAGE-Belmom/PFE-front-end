@@ -11,11 +11,11 @@ return (
 {/* Barre de navigation */}
 <Component link="" />
   {/* Section Galerie */}
-  <section className="py-12 px-4">
-    <h1 className="text-3xl font-bold text-center text-gray-800 dark:text-white mb-8">
+  <section id="accueil" className="py-12 px-4">
+    <h1 className="text-3xl font-bold text-center text-gray-800 dark:text-white mb-4 ">
       Galerie
     </h1>
-    <div className="max-w-6xl mx-auto">
+    <div className=" mx-auto">
       <ImageCarousel />
     </div>
   </section>
@@ -23,7 +23,7 @@ return (
   {/* Section Nos Services */}
   <ServicesSection />
  <ClientCardSection />
- <div className="my-20">
+ <div id="contactForm" className="my-20">
     <h1 className="text-3xl font-bold text-center text-gray-800 dark:text-white  mb-8">
       Contacter-Nous:
     </h1>

@@ -10,7 +10,7 @@ import {logout} from "@/app/lib/api";
 import "./page.css";
 
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "https://exotic-collie-alive.ngrok-free.app/api",
+  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api",
   withCredentials:false,
   headers: {
     "Content-Type": "application/json",
@@ -357,6 +357,7 @@ export default function StockManagement() {
         errorMessage: "",
       });
       resetForm();
+      router.push("/stocks"); 
     } catch (error) {
       const errorMessage =
         error.response?.data?.detail ||

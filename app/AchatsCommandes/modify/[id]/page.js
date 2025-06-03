@@ -97,12 +97,12 @@ export default function EditOrder() {
         }
       } catch (err) {
         if (err.response?.status === 401) {
-          setError('Unauthorized: Please log in or refresh your token');
+          setError('Non autorisé : Veuillez vous connecter ou actualiser votre jeton');
           setTimeout(() => {
             router.push('/login');
           }, 4000);
         } else {
-          setError('Failed to fetch data: ' + (err.response?.data?.detail || err.message));
+          setError('Échec de la récupération des données : ' + (err.response?.data?.detail || err.message));
         }
         console.error(err);
       } finally {
@@ -112,7 +112,7 @@ export default function EditOrder() {
     if (commandeId) {
       fetchData();
     } else {
-      setError('No order ID provided');
+      setError('Aucun identifiant de commande fourni');
     }
   }, [router, commandeId]);
 
@@ -131,7 +131,7 @@ export default function EditOrder() {
         setLoading(true);
         await api.delete(`/orders/${ordreAchat.id}/`);
       } catch (err) {
-        setError('Failed to delete purchase order: ' + (err.response?.data?.detail || err.message));
+        setError('Échec de la suppression du bon de commande : ' + (err.response?.data?.detail || err.message));
         console.error(err);
         setLoading(false);
         return;
@@ -194,15 +194,15 @@ export default function EditOrder() {
   // Get selected product names for display
   const getSelectedProductNames = (index) => {
     const selectedProducts = produits.filter((produit) => ordreAchats[index].produits.includes(produit.id));
-    if (selectedProducts.length === 0) return 'Select products';
+    if (selectedProducts.length === 0) return 'Sélectionner des produits';
     if (selectedProducts.length === 1) return selectedProducts[0].nom;
-    return `${selectedProducts[0].nom} + ${selectedProducts.length - 1} more`;
+    return `${selectedProducts[0].nom} + ${selectedProducts.length - 1} de plus`;
   };
 
   // Get selected supplier name
   const getSelectedFournisseurName = () => {
     const selectedFournisseur = fournisseurs.find((f) => f.id === parseInt(fournisseurId));
-    return selectedFournisseur ? selectedFournisseur.société : 'Select a supplier';
+    return selectedFournisseur ? selectedFournisseur.société : 'Sélectionner un fournisseur';
   };
 
   // Handle form submission
@@ -214,12 +214,12 @@ export default function EditOrder() {
 
     // Validate Commande data
     if (!nomCommande.trim()) {
-      setError('Order name is required');
+      setError('Le nom de la commande est requis');
       setLoading(false);
       return;
     }
     if (!fournisseurId) {
-      setError('Please select a supplier');
+      setError('Veuillez sélectionner un fournisseur');
       setLoading(false);
       return;
     }
@@ -227,12 +227,12 @@ export default function EditOrder() {
     // Validate Ordre_achats
     for (const ordreAchat of ordreAchats) {
       if (!ordreAchat.produits.length) {
-        setError('Each purchase order must have at least one product');
+        setError('Chaque bon de commande doit avoir au moins un produit');
         setLoading(false);
         return;
       }
       if (!ordreAchat.quantite || parseInt(ordreAchat.quantite) <= 0) {
-        setError('Quantity must be a positive number');
+        setError('La quantité doit être un nombre positif');
         setLoading(false);
         return;
       }
@@ -266,20 +266,20 @@ export default function EditOrder() {
       }
 
       // Success: Redirect or reset form
-      setSuccess('Order updated successfully!');
+      setSuccess('Commande mise à jour avec succès!');
       setTimeout(() => {
         router.push('/AchatsCommandes');
       }, 2000);
     } catch (err) {
       if (err.response?.status === 400) {
-        setError('Invalid data: ' + JSON.stringify(err.response.data));
+        setError('Données invalides : ' + JSON.stringify(err.response.data));
       } else if (err.response?.status === 401) {
-        setError('Unauthorized: Please log in or refresh your token');
+        setError('Non autorisé : Veuillez vous connecter ou actualiser votre jeton');
         setTimeout(() => {
           router.push('/login');
         }, 4000);
       } else {
-        setError('Failed to update order: ' + (err.response?.data?.detail || err.message));
+        setError('Échec de la mise à jour de la commande : ' + (err.response?.data?.detail || err.message));
       }
       console.error('Error details:', err.response?.data || err);
     } finally {
@@ -298,30 +298,30 @@ export default function EditOrder() {
       <Card className="max-w-4xl my-4 mx-auto">
 
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-4">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Edit Order</h1>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Modifier la Commande</h1>
 
         <div className="flex space-x-2">
-        <Button onClick={()=>router.back}>
-          Return to the Command Page
+        <Button onClick={()=>router.push(`/AchatsCommandes/${commandeId}`)}>
+          Retour à la Page des Commandes
         </Button>
               </div>
             </div>
         {error && (
           <div className="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-red-800/20 dark:text-red-400">
-            <span className="font-medium">Error!</span> {error}
+            <span className="font-medium">Erreur!</span> {error}
           </div>
         )}
 
         {success && (
           <div className="p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 dark:bg-green-800/20 dark:text-green-400">
-            <span className="font-medium">Success!</span> {success}
+            <span className="font-medium">Succès!</span> {success}
           </div>
         )}
 
         {loading && (
           <div className="flex justify-center items-center p-4">
             <Spinner size="lg" />
-            <span className="ml-2 text-gray-900 dark:text-white">Processing...</span>
+            <span className="ml-2 text-gray-900 dark:text-white">Traitement en cours...</span>
           </div>
         )}
 
@@ -329,14 +329,14 @@ export default function EditOrder() {
           {/* Commande Fields */}
           <div>
             <div className="mb-2 block">
-              <Label htmlFor="orderName" value="Order Name" className="text-gray-900 dark:text-white" />
+              <Label htmlFor="orderName" value="Nom de la Commande" className="text-gray-900 dark:text-white" />
             </div>
             <TextInput
               id="orderName"
               type="text"
               value={nomCommande}
               onChange={(e) => setNomCommande(e.target.value)}
-              placeholder="Enter order name"
+              placeholder="Entrez le nom de la commande"
               required
               disabled={loading}
             />
@@ -344,7 +344,7 @@ export default function EditOrder() {
 
           <div>
             <div className="mb-2 block">
-              <Label htmlFor="supplier" value="Supplier" className="text-gray-900 dark:text-white" />
+              <Label htmlFor="supplier" value="Fournisseur" className="text-gray-900 dark:text-white" />
             </div>
             <div className="relative">
               <div
@@ -361,7 +361,7 @@ export default function EditOrder() {
                       icon={HiSearch}
                       value={fournisseurSearch}
                       onChange={(e) => setFournisseurSearch(e.target.value)}
-                      placeholder="Search suppliers..."
+                      placeholder="Rechercher des fournisseurs..."
                       className="mb-2"
                     />
                   </div>
@@ -384,7 +384,7 @@ export default function EditOrder() {
                       </div>
                     ))}
                     {getFilteredFournisseurs().length === 0 && (
-                      <div className="px-3 py-2 text-gray-500 dark:text-gray-400">No suppliers found</div>
+                      <div className="px-3 py-2 text-gray-500 dark:text-gray-400">Aucun fournisseur trouvé</div>
                     )}
                   </div>
                 </div>
@@ -394,7 +394,7 @@ export default function EditOrder() {
 
           {/* Ordre_achats Fields */}
           <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-            <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Purchase Orders</h2>
+            <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Bons de Commande</h2>
             {ordreAchats.map((ordreAchat, index) => (
               <Card key={ordreAchat.id || index} className="mb-4">
                 <div className="space-y-4">
@@ -402,7 +402,7 @@ export default function EditOrder() {
                     <div className="mb-2 block">
                       <Label
                         htmlFor={`products-${index}`}
-                        value="Products"
+                        value="Produits"
                         className="text-gray-900 dark:text-white"
                       />
                     </div>
@@ -421,7 +421,7 @@ export default function EditOrder() {
                               icon={HiSearch}
                               value={produitSearches[index]}
                               onChange={(e) => handleProduitSearchChange(index, e.target.value)}
-                              placeholder="Search products..."
+                              placeholder="Rechercher des produits..."
                               className="mb-2"
                             />
                           </div>
@@ -443,7 +443,7 @@ export default function EditOrder() {
                               </div>
                             ))}
                             {getFilteredProduits(index).length === 0 && (
-                              <div className="px-3 py-2 text-gray-500 dark:text-gray-400">No products found</div>
+                              <div className="px-3 py-2 text-gray-500 dark:text-gray-400">Aucun produit trouvé</div>
                             )}
                           </div>
                         </div>
@@ -476,7 +476,7 @@ export default function EditOrder() {
                     <div className="mb-2 block">
                       <Label
                         htmlFor={`quantity-${index}`}
-                        value="Quantity"
+                        value="Quantité"
                         className="text-gray-900 dark:text-white"
                       />
                     </div>
@@ -493,7 +493,7 @@ export default function EditOrder() {
                     <div className="flex justify-end">
                       <Button type="button" color="failure" size="sm" onClick={() => removeOrdreAchat(index)} disabled={loading}>
                         <HiTrash className="mr-2 h-5 w-5" />
-                        Remove Purchase Order
+                        Supprimer le Bon de Commande
                       </Button>
                     </div>
                   )}
@@ -502,14 +502,14 @@ export default function EditOrder() {
             ))}
             <Button type="button" color="blue" onClick={addOrdreAchat} disabled={loading} className="w-full mb-4">
               <HiPlus className="mr-2 h-5 w-5" />
-              Add Purchase Order
+              Ajouter un Bon de Commande
             </Button>
           </div>
 
           {/* Submit Button */}
           <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
             <Button type="submit" disabled={loading} color="success" className="w-full">
-              {loading ? 'Updating Order...' : 'Update Order'}
+              {loading ? 'Mise à jour de la commande...' : 'Mettre à jour la commande'}
             </Button>
           </div>
         </form>

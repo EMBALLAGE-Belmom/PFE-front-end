@@ -4,9 +4,10 @@ import { useRouter, useParams } from 'next/navigation';
 import { Button, Label, TextInput, Spinner, Alert } from 'flowbite-react';
 import axios from 'axios';
 import Navbar_Dashboard from '@/components/Navbar_Dashboard';
-import { HiPencilAlt } from 'react-icons/hi';
+import { HiArrowLeft, HiPencilAlt } from 'react-icons/hi';
 import SearchableSelect from '@/components/SearchableSelect';
 import "@/app/dechets/create/page.css"
+import Link from 'next/link';
 
 export default function ModifyDechet() {
   const { id } = useParams();
@@ -56,7 +57,7 @@ export default function ModifyDechet() {
           quantite: dechetData.quantite.toString(),
         });
       } catch (error) {
-        setError('Failed to fetch data');
+        setError('Échec de la récupération des données');
         setTimeout(() => setError(''), 3000);
       } finally {
         setLoading(false);
@@ -95,13 +96,13 @@ export default function ModifyDechet() {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      setSuccess('Déchet updated successfully!');
+      setSuccess('Déchet mis à jour avec succès!');
       setTimeout(() => {
         setSuccess('');
         router.push('/dechets');
       }, 2000);
     } catch (error) {
-      setError(error.response?.data?.detail || 'Failed to update déchet');
+      setError(error.response?.data?.detail || 'Échec de la mise à jour du déchet');
       setTimeout(() => setError(''), 3000);
     } finally {
       setLoading(false);
@@ -111,7 +112,7 @@ export default function ModifyDechet() {
   // Prepare options for SearchableSelect
   const produitOptions = produits.map((produit) => ({
     value: produit.id.toString(),
-    label: `${produit.nom} (Ref: ${produit.Référence})`,
+    label: `${produit.nom} (Réf: ${produit.Référence})`,
   }));
 
   return (
@@ -124,23 +125,29 @@ export default function ModifyDechet() {
           </div>
         )}
         <div className="p-6 bg-white/80 dark:bg-gray-800/80 backdrop-blur-lg border border-gray-200/50 dark:border-gray-700/50 rounded-xl shadow-xl transition-all duration-300">
-          <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Modify Déchet</h1>
+         <Link href="/dechets">
+            <Button>         <HiArrowLeft />
 
+              Retourner au déchets
+            </Button>
+            </Link>
+          <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Modifier le Déchet</h1>
           </div>
 
           {error && (
             <Alert color="failure" onDismiss={() => setError('')} className="mb-6">
-              <span className="font-medium">Error!</span> {error}
+              <span className="font-medium">Erreur!</span> {error}
             </Alert>
           )}
           {success && (
             <Alert color="success" onDismiss={() => setSuccess('')} className="mb-6">
-              <span className="font-medium">Success!</span> {success}
+              <span className="font-medium">Succès!</span> {success}
             </Alert>
           )}
 
           <form onSubmit={handleSubmit} className="grid gap-6 max-w-md mx-auto">
+             
             <div>
               <SearchableSelect
                 id="Produit"
@@ -149,13 +156,13 @@ export default function ModifyDechet() {
                 onChange={handleInputChange}
                 required
                 options={produitOptions}
-                placeholder="Select a product"
-                labelValue="Select Product"
+                placeholder="Sélectionner un produit"
+                labelValue="Sélectionner un Produit"
                 className="w-full bg-white/50 dark:bg-gray-700/50 border-gray-300/50 dark:border-gray-600/50 focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 transition-all duration-300"
               />
             </div>
             <div>
-              <Label htmlFor="quantite" value="Quantity" className="text-gray-900 dark:text-white mb-2 block" />
+              <Label htmlFor="quantite" value="Quantité" className="text-gray-900 dark:text-white mb-2 block" />
               <TextInput
                 id="quantite"
                 name="quantite"
@@ -164,7 +171,7 @@ export default function ModifyDechet() {
                 value={formData.quantite}
                 onChange={handleInputChange}
                 required
-                placeholder="Enter quantity"
+                placeholder="Entrez la quantité"
                 className="w-full bg-white/50 dark:bg-gray-700/50 border-gray-300/50 dark:border-gray-600/50 focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 transition-all duration-300"
               />
             </div>
@@ -176,7 +183,7 @@ export default function ModifyDechet() {
               className="mt-4 transition-all duration-300 hover:scale-105"
             >
               <HiPencilAlt className="mr-2 h-5 w-5" />
-              Update Déchet
+              Mettre à jour le Déchet
             </Button>
           </form>
         </div>

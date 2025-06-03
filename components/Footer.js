@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import Logo from "@/public/LOGOAD.svg"; // Adjust the path to your logo image
 
 export default function Footer() {
   return (
@@ -11,20 +12,17 @@ export default function Footer() {
           <Link
             href="/"
             className="flex items-center mb-4 sm:mb-0 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            aria-label="Atlantique Diffusion Home"
+            aria-label="Atlantic Diffusion Home"
           >
             <Image
-              src=""
-              alt="Atlantique Diffusion Logo"
-              width={40}
-              height={40}
+              src={Logo}
+              alt="Atlantic Diffusion Logo"
+         
               className="mr-3"
               onError={""}
               priority
             />
-            <span className="self-center text-2xl font-semibold text-gray-900 dark:text-white">
-              Atlantique Diffusion
-            </span>
+            
           </Link>
 
           {/* Contact Info */}
@@ -35,20 +33,22 @@ export default function Footer() {
               </h3>
               <p>
                 <a
-                  href="tel:+212522334455"
+                  href="tel:+212522341135"
                   className="hover:underline hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                  aria-label="Call +212 5 22 33 44 55"
+                  aria-label="Call +212 5 22 34 11 35"
                 >
-                  +212 5 22 33 44 55
+                  +212 5 22 34 11 35
                 </a>
               </p>
               <p>
                 <a
-                  href="tel:+212661223344"
+                  href="tel:+212522340939"
                   className="hover:underline hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                   aria-label="Call +212 6 61 22 33 44"
                 >
-                  +212 6 61 22 33 44
+                  +212 5 22 34 09 39
+
+
                 </a>
               </p>
             </div>
@@ -58,20 +58,20 @@ export default function Footer() {
               </h3>
               <p>
                 <a
-                  href="mailto:contact@atlantiquediffusion.com"
+                  href="mailto:adiffusion.direction@gmail.com"
                   className="hover:underline hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                  aria-label="Email contact@atlantiquediffusion.com"
+                  aria-label="Email adiffusion.direction@gmail.com"
                 >
-                  contact@atlantiquediffusion.com
+                 adiffusion.direction@gmail.com
                 </a>
               </p>
               <p>
                 <a
-                  href="mailto:info@atlantiquediffusion.com"
+                  href="mailto:atlanticdiffusion@menara.ma"
                   className="hover:underline hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                  aria-label="Email info@atlantiquediffusion.com"
+                  aria-label="Email atlanticdiffusion@menara.ma"
                 >
-                  info@atlantiquediffusion.com
+                  atlanticdiffusion@menara.ma
                 </a>
               </p>
             </div>
@@ -81,14 +81,13 @@ export default function Footer() {
               </h3>
               <p>
                 <a
-                  href="https://www.google.com/maps?q=34.036252,-6.798597"
+                  href="https://www.google.com/maps?q=33.599546,-7.525006"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:underline hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                   aria-label="View address on Google Maps"
                 >
-                  Immeuble 07, Appartement 15, Avenue Lalla Meryem, Groupe Doha
-                  Elkhair, Salé El Jadida, Maroc
+                  Quartier Beausite , lot. El Hamd imm. 2BR2B, Ain Sebaa 20250 Casablanca - Maroc
                 </a>
               </p>
             </div>
@@ -102,9 +101,9 @@ export default function Footer() {
           <Link
             href="/"
             className="hover:underline hover:text-blue-600 dark:hover:text-blue-400 font-semibold transition-colors"
-            aria-label="Atlantique Diffusion Home"
+            aria-label="Atlantic Diffusion Home"
           >
-            Atlantique Diffusion
+            Atlantic Diffusion
           </Link>
           . Tous droits réservés.
         </span>

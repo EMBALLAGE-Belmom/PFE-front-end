@@ -228,7 +228,7 @@ export default function FabricationDetail() {
                   <span className="text-gray-800 dark:text-white font-medium">{formatPrice(fabrication.Produit.cost)}</span>
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-sm text-gray-500 dark:text-gray-400">Date d'Ajout</span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400">Date d&apos;Ajout</span>
                   <span className="text-gray-800 dark:text-white font-medium">{formatDate(fabrication.Produit.data_ajout)}</span>
                 </div>
                 {fabrication.Produit.Type && (
@@ -277,7 +277,7 @@ export default function FabricationDetail() {
                   <span className="text-gray-800 dark:text-white font-medium">{formatPrice(fabrication.Produit_Fabriqué.cost)}</span>
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-sm text-gray-500 dark:text-gray-400">Date d'Ajout</span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400">Date d&apos;Ajout</span>
                   <span className="text-gray-800 dark:text-white font-medium">{formatDate(fabrication.Produit_Fabriqué.data_ajout)}</span>
                 </div>
                 {fabrication.Produit_Fabriqué.Type && (

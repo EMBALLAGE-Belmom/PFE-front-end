@@ -361,7 +361,7 @@ export default function EditStock() {
         message: response.data.message || "Stock entry updated successfully!",
         errorMessage: "",
       });
-      setTimeout(() => router.push("/stock-management"), 2000);
+      setTimeout(() => router.push("/stocks"), 2000);
     } catch (error) {
       const errorMessage =
         error.response?.data?.detail ||

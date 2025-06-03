@@ -74,12 +74,12 @@ export default function CreateOrder() {
         setProduits(produitsResponse.data);
       } catch (err) {
         if (err.response?.status === 401) {
-          setError('Unauthorized: Please log in or refresh your token');
+          setError('Non autorisé : Veuillez vous connecter ou actualiser votre jeton');
           setTimeout(() => {
             router.push('/login');
           }, 4000);
         } else {
-          setError('Failed to fetch data: ' + (err.response?.data?.detail || err.message));
+          setError('Échec de la récupération des données : ' + (err.response?.data?.detail || err.message));
         }
         console.error(err);
       } finally {
@@ -154,15 +154,15 @@ export default function CreateOrder() {
   // Get selected product names for display
   const getSelectedProductNames = (index) => {
     const selectedProducts = produits.filter((produit) => ordreAchats[index].produits.includes(produit.id));
-    if (selectedProducts.length === 0) return 'Select products';
+    if (selectedProducts.length === 0) return 'Sélectionner des produits';
     if (selectedProducts.length === 1) return selectedProducts[0].nom;
-    return `${selectedProducts[0].nom} + ${selectedProducts.length - 1} more`;
+    return `${selectedProducts[0].nom} + ${selectedProducts.length - 1} de plus`;
   };
 
   // Get selected supplier name
   const getSelectedFournisseurName = () => {
     const selectedFournisseur = fournisseurs.find((f) => f.id === parseInt(fournisseurId));
-    return selectedFournisseur ? selectedFournisseur.société : 'Select a supplier';
+    return selectedFournisseur ? selectedFournisseur.société : 'Sélectionner un fournisseur';
   };
 
   // Handle form submission
@@ -174,12 +174,12 @@ export default function CreateOrder() {
 
     // Validate Commande data
     if (!nomCommande.trim()) {
-      setError('Order name is required');
+      setError('Le nom de la commande est requis');
       setLoading(false);
       return;
     }
     if (!fournisseurId) {
-      setError('Please select a supplier');
+      setError('Veuillez sélectionner un fournisseur');
       setLoading(false);
       return;
     }
@@ -187,12 +187,12 @@ export default function CreateOrder() {
     // Validate Ordre_achats
     for (const ordreAchat of ordreAchats) {
       if (!ordreAchat.produits.length) {
-        setError('Each purchase order must have at least one product');
+        setError('Chaque bon de commande doit avoir au moins un produit');
         setLoading(false);
         return;
       }
       if (!ordreAchat.quantite || parseInt(ordreAchat.quantite) <= 0) {
-        setError('Quantity must be a positive number');
+        setError('La quantité doit être un nombre positif');
         setLoading(false);
         return;
       }
@@ -209,7 +209,7 @@ export default function CreateOrder() {
 
       // Validate commandeId
       if (!commandeId || isNaN(commandeId)) {
-        throw new Error('Failed to retrieve valid Commande ID');
+        throw new Error('Échec de la récupération d\'un identifiant de commande valide');
       }
 
       // Step 2: Create Ordre_achats
@@ -225,22 +225,23 @@ export default function CreateOrder() {
       }
 
       // Success: Reset form
-      setSuccess('Order created successfully!');
+      setSuccess('Commande créée avec succès!');
       setNomCommande('');
       setFournisseurId('');
       setOrdreAchats([{ produits: [], quantite: '' }]);
       setProduitSearches(['']);
       setShowProduitDropdowns([false]);
+       router.push('/AchatsCommandes');
     } catch (err) {
       if (err.response?.status === 400) {
-        setError('Invalid data: ' + JSON.stringify(err.response.data));
+        setError('Données invalides : ' + JSON.stringify(err.response.data));
       } else if (err.response?.status === 401) {
-        setError('Unauthorized: Please log in or refresh your token');
+        setError('Non autorisé : Veuillez vous connecter ou actualiser votre jeton');
         setTimeout(() => {
           router.push('/login');
         }, 4000);
       } else {
-        setError('Failed to create order: ' + (err.response?.data?.detail || err.message));
+        setError('Échec de la création de la commande : ' + (err.response?.data?.detail || err.message));
       }
       console.error('Error details:', err.response?.data || err);
     } finally {
@@ -257,24 +258,42 @@ export default function CreateOrder() {
     <div className=" mx-auto  bg-white dark:bg-gray-900 transition-colors duration-300">
       <Navbar_Dashboard link="" logout={handleLogout} />
       <Card className="max-w-4xl my-4 mx-auto">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Create New Order</h1>
+            <button
+            className="mb-4 w-fit sm:mb-6 px-3 sm:px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg flex items-center hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors duration-200 text-sm sm:text-base"
+            onClick={() => router.push("/AchatsCommandes")}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-4 sm:h-5 w-4 sm:w-5 mr-2 text-gray-600 dark:text-gray-300"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fillRule="evenodd"
+                d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
+                clipRule="evenodd"
+              />
+            </svg>
+            <span className="font-medium">Retour</span>
+          </button>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Créer une Nouvelle Commande</h1>
 
         {error && (
           <div className="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-red-800/20 dark:text-red-400">
-            <span className="font-medium">Error!</span> {error}
+            <span className="font-medium">Erreur!</span> {error}
           </div>
         )}
 
         {success && (
           <div className="p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 dark:bg-green-800/20 dark:text-green-400">
-            <span className="font-medium">Success!</span> {success}
+            <span className="font-medium">Succès!</span> {success}
           </div>
         )}
 
         {loading && (
           <div className="flex justify-center items-center p-4">
             <Spinner size="lg" />
-            <span className="ml-2 text-gray-900 dark:text-white">Processing...</span>
+            <span className="ml-2 text-gray-900 dark:text-white">Traitement en cours...</span>
           </div>
         )}
 
@@ -282,14 +301,14 @@ export default function CreateOrder() {
           {/* Commande Fields */}
           <div>
             <div className="mb-2 block">
-              <Label htmlFor="orderName" value="Order Name" className="text-gray-900 dark:text-white" />
+              <Label htmlFor="orderName" value="Nom de la Commande" className="text-gray-900 dark:text-white" />
             </div>
             <TextInput
               id="orderName"
               type="text"
               value={nomCommande}
               onChange={(e) => setNomCommande(e.target.value)}
-              placeholder="Enter order name"
+              placeholder="Entrez le nom de la commande"
               required
               disabled={loading}
             />
@@ -297,7 +316,7 @@ export default function CreateOrder() {
 
           <div>
             <div className="mb-2 block">
-              <Label htmlFor="supplier" value="Supplier" className="text-gray-900 dark:text-white" />
+              <Label htmlFor="supplier" value="Fournisseur" className="text-gray-900 dark:text-white" />
             </div>
             <div className="relative">
               <div
@@ -314,7 +333,7 @@ export default function CreateOrder() {
                       icon={HiSearch}
                       value={fournisseurSearch}
                       onChange={(e) => setFournisseurSearch(e.target.value)}
-                      placeholder="Search suppliers..."
+                      placeholder="Rechercher des fournisseurs..."
                       className="mb-2"
                     />
                   </div>
@@ -337,7 +356,7 @@ export default function CreateOrder() {
                       </div>
                     ))}
                     {getFilteredFournisseurs().length === 0 && (
-                      <div className="px-3 py-2 text-gray-500 dark:text-gray-400">No suppliers found</div>
+                      <div className="px-3 py-2 text-gray-500 dark:text-gray-400">Aucun fournisseur trouvé</div>
                     )}
                   </div>
                 </div>
@@ -347,7 +366,7 @@ export default function CreateOrder() {
 
           {/* Ordre_achats Fields */}
           <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-            <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Purchase Orders</h2>
+            <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Bons de Commande</h2>
             {ordreAchats.map((ordreAchat, index) => (
               <Card key={index} className="mb-4">
                 <div className="space-y-4">
@@ -355,7 +374,7 @@ export default function CreateOrder() {
                     <div className="mb-2 block">
                       <Label
                         htmlFor={`products-${index}`}
-                        value="Products"
+                        value="Produits"
                         className="text-gray-900 dark:text-white"
                       />
                     </div>
@@ -374,7 +393,7 @@ export default function CreateOrder() {
                               icon={HiSearch}
                               value={produitSearches[index]}
                               onChange={(e) => handleProduitSearchChange(index, e.target.value)}
-                              placeholder="Search products..."
+                              placeholder="Rechercher des produits..."
                               className="mb-2"
                             />
                           </div>
@@ -396,7 +415,7 @@ export default function CreateOrder() {
                               </div>
                             ))}
                             {getFilteredProduits(index).length === 0 && (
-                              <div className="px-3 py-2 text-gray-500 dark:text-gray-400">No products found</div>
+                              <div className="px-3 py-2 text-gray-500 dark:text-gray-400">Aucun produit trouvé</div>
                             )}
                           </div>
                         </div>
@@ -429,7 +448,7 @@ export default function CreateOrder() {
                     <div className="mb-2 block">
                       <Label
                         htmlFor={`quantity-${index}`}
-                        value="Quantity"
+                        value="Quantité"
                         className="text-gray-900 dark:text-white"
                       />
                     </div>
@@ -446,7 +465,7 @@ export default function CreateOrder() {
                     <div className="flex justify-end">
                       <Button type="button" color="failure" size="sm" onClick={() => removeOrdreAchat(index)} disabled={loading}>
                         <HiTrash className="mr-2 h-5 w-5" />
-                        Remove Purchase Order
+                        Supprimer le Bon de Commande
                       </Button>
                     </div>
                   )}
@@ -455,14 +474,14 @@ export default function CreateOrder() {
             ))}
             <Button type="button" color="blue" onClick={addOrdreAchat} disabled={loading} className="w-full mb-4">
               <HiPlus className="mr-2 h-5 w-5" />
-              Add Purchase Order
+              Ajouter un Bon de Commande
             </Button>
           </div>
 
           {/* Submit Button */}
           <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
             <Button type="submit" disabled={loading} color="success" className="w-full">
-              {loading ? 'Creating Order...' : 'Create Order'}
+              {loading ? 'Création de la commande...' : 'Créer la Commande'}
             </Button>
           </div>
         </form>

@@ -190,11 +190,31 @@ export default function CommandeVenteDetail() {
         <FallbackNavbar />
       )}
       <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <button
+            className="mb-4 sm:mb-6 px-3 sm:px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg flex items-center hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors duration-200 text-sm sm:text-base"
+            onClick={() => router.back()}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-4 sm:h-5 w-4 sm:w-5 mr-2 text-gray-600 dark:text-gray-300"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fillRule="evenodd"
+                d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
+                clipRule="evenodd"
+              />
+            </svg>
+            <span className="font-medium">Retour</span>
+          </button>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 space-y-4 sm:space-y-0">
+
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
             Commande de ventes: {commande.nom_commande}
           </h1>
           <div className="flex flex-wrap gap-2">
+            
             <Button size="sm" color="blue" onClick={handleModify} className="w-full sm:w-auto">
               Modifier
             </Button>

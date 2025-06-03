@@ -113,12 +113,12 @@ export default function ModifyCommandeVentes() {
       setShowOperateurDropdowns(fetchedOrders.length > 0 ? Array(fetchedOrders.length).fill(false) : [false]);
     } catch (err) {
       if (err.response?.status === 401) {
-        setError('Unauthorized: Please log in or refresh your token');
+        setError('Non autorisé : Veuillez vous connecter ou actualiser votre jeton');
         setTimeout(() => router.push('/login'), 4000);
       } else if (err.response?.status === 404) {
-        setError(`Order with ID ${id} not found`);
+        setError(`Commande avec l'ID ${id} non trouvée`);
       } else {
-        setError('Failed to fetch data: ' + (err.response?.data?.detail || err.message));
+        setError('Échec de la récupération des données : ' + (err.response?.data?.detail || err.message));
       }
     } finally {
       setLoading(false);
@@ -129,7 +129,7 @@ export default function ModifyCommandeVentes() {
     if (id) {
       fetchData();
     } else {
-      setError('No order ID provided');
+      setError('Aucun identifiant de commande fourni');
       setLoading(false);
     }
   }, [id, fetchData]);
@@ -144,7 +144,7 @@ export default function ModifyCommandeVentes() {
       setOrdreVentes(ordreVentes.map((ov) => ({ ...ov, operateurId: '' }))); // Reset operator selection
       setShowClientDropdown(false);
     } catch (err) {
-      setError('Failed to fetch client operators');
+      setError('Échec de la récupération des opérateurs du client');
     } finally {
       setLoading(false);
     }
@@ -241,21 +241,21 @@ export default function ModifyCommandeVentes() {
   // Get selected product names for display
   const getSelectedProductNames = (index) => {
     const selectedProducts = produits.filter((produit) => ordreVentes[index].produits.includes(produit.id));
-    if (selectedProducts.length === 0) return 'Select products';
+    if (selectedProducts.length === 0) return 'Sélectionner des produits';
     if (selectedProducts.length === 1) return selectedProducts[0].nom;
-    return `${selectedProducts[0].nom} + ${selectedProducts.length - 1} more`;
+    return `${selectedProducts[0].nom} + ${selectedProducts.length - 1} de plus`;
   };
 
   // Get selected operator name
   const getSelectedOperateurName = (index) => {
     const selectedOperateur = operateurs.find((op) => op.id === parseInt(ordreVentes[index].operateurId));
-    return selectedOperateur ? `${selectedOperateur.prenom} ${selectedOperateur.nom}` : 'Select an operator';
+    return selectedOperateur ? `${selectedOperateur.prenom} ${selectedOperateur.nom}` : 'Sélectionner un opérateur';
   };
 
   // Get selected client name
   const getSelectedClientName = () => {
     const selectedClient = clients.find((client) => client.id === parseInt(clientId));
-    return selectedClient ? selectedClient.société : 'Select a client';
+    return selectedClient ? selectedClient.société : 'Sélectionner un client';
   };
 
   // Handle form submission
@@ -267,12 +267,12 @@ export default function ModifyCommandeVentes() {
 
     // Validate Commande de Vente data
     if (!nomCommande.trim()) {
-      setError('Order name is required');
+      setError('Le nom de la commande est requis');
       setLoading(false);
       return;
     }
     if (!clientId) {
-      setError('Please select a client');
+      setError('Veuillez sélectionner un client');
       setLoading(false);
       return;
     }
@@ -280,23 +280,23 @@ export default function ModifyCommandeVentes() {
     // Validate Ordre de Ventes
     for (const ordreVente of ordreVentes) {
       if (!ordreVente.produits.length) {
-        setError('Each sales order must have at least one product');
+        setError('Chaque bon de commande doit avoir au moins un produit');
         setLoading(false);
         return;
       }
       if (!ordreVente.quantite || parseInt(ordreVente.quantite) <= 0) {
-        setError('Quantity must be a positive number');
+        setError('La quantité doit être un nombre positif');
         setLoading(false);
         return;
       }
       if (!ordreVente.operateurId) {
-        setError('Each sales order must have an operator');
+        setError('Chaque bon de commande doit avoir un opérateur');
         setLoading(false);
         return;
       }
       const operateur = operateurs.find((op) => op.id === parseInt(ordreVente.operateurId));
       if (operateur && operateur.Société?.id !== parseInt(clientId)) {
-        setError('Selected operator must belong to the selected client’s company');
+        setError('L\'opérateur sélectionné doit appartenir à la société du client sélectionné');
         setLoading(false);
         return;
       }
@@ -346,11 +346,11 @@ export default function ModifyCommandeVentes() {
 
       await Promise.all(deletePromises);
 
-      setSuccess('Sales order updated successfully!');
+      setSuccess('Bon de commande mis à jour avec succès!');
       setOrdersToDelete([]);
       setTimeout(() => router.back(), 2000);
     } catch (err) {
-      let errorMessage = 'Failed to update order';
+      let errorMessage = 'Échec de la mise à jour de la commande';
       if (err.response) {
         if (err.response.status === 400) {
           const errors = err.response.data;
@@ -358,10 +358,10 @@ export default function ModifyCommandeVentes() {
             ? Object.entries(errors).map(([key, value]) => `${key}: ${value}`).join(', ')
             : JSON.stringify(errors);
         } else if (err.response.status === 401) {
-          errorMessage = 'Unauthorized: Please log in or refresh your token';
+          errorMessage = 'Non autorisé : Veuillez vous connecter ou actualiser votre jeton';
           setTimeout(() => router.push('/login'), 4000);
         } else if (err.response.status === 404) {
-          errorMessage = `Order with ID ${id} not found`;
+          errorMessage = `Commande avec l'ID ${id} non trouvée`;
         } else {
           errorMessage = err.response.data?.detail || err.message;
         }
@@ -385,34 +385,34 @@ export default function ModifyCommandeVentes() {
         <Navbar_Dashboard link="" logout={handleLogout} />
       ) : (
         <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 shadow-md flex justify-between items-center">
-          <span className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Sales App</span>
+          <span className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Application de Ventes</span>
           <button
             onClick={handleLogout}
             className="text-sm sm:text-base text-blue-600 dark:text-blue-400 hover:underline"
           >
-            Logout
+            Déconnexion
           </button>
         </div>
       )}
       <Card className="max-w-4xl my-6 mx-auto p-4 sm:p-6">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-6">Modify Sales Order</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-6">Modifier le Bon de Commande</h1>
 
         {error && (
           <div className="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-red-800/20 dark:text-red-400">
-            <span className="font-medium">Error!</span> {error}
+            <span className="font-medium">Erreur!</span> {error}
           </div>
         )}
 
         {success && (
           <div className="p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 dark:bg-green-800/20 dark:text-green-400">
-            <span className="font-medium">Success!</span> {success}
+            <span className="font-medium">Succès!</span> {success}
           </div>
         )}
 
         {loading && (
           <div className="flex justify-center items-center p-4">
             <Spinner size="lg" />
-            <span className="ml-2 text-base sm:text-lg text-gray-900 dark:text-white">Loading...</span>
+            <span className="ml-2 text-base sm:text-lg text-gray-900 dark:text-white">Chargement...</span>
           </div>
         )}
 
@@ -421,14 +421,14 @@ export default function ModifyCommandeVentes() {
             {/* Commande de Vente Fields */}
             <div>
               <div className="mb-2 block">
-                <Label htmlFor="orderName" value="Order Name" className="text-gray-900 dark:text-white" />
+                <Label htmlFor="orderName" value="Nom de la Commande" className="text-gray-900 dark:text-white" />
               </div>
               <TextInput
                 id="orderName"
                 type="text"
                 value={nomCommande}
                 onChange={(e) => setNomCommande(e.target.value)}
-                placeholder="Enter sales order name"
+                placeholder="Entrez le nom de la commande"
                 required
                 disabled={loading}
                 className="text-sm sm:text-base"
@@ -454,7 +454,7 @@ export default function ModifyCommandeVentes() {
                         icon={HiSearch}
                         value={clientSearch}
                         onChange={(e) => setClientSearch(e.target.value)}
-                        placeholder="Search clients..."
+                        placeholder="Rechercher des clients..."
                         className="mb-2 text-sm sm:text-base"
                       />
                     </div>
@@ -474,7 +474,7 @@ export default function ModifyCommandeVentes() {
                         </div>
                       ))}
                       {getFilteredClients().length === 0 && (
-                        <div className="px-3 py-2 text-gray-500 dark:text-gray-400 text-sm sm:text-base">No clients found</div>
+                        <div className="px-3 py-2 text-gray-500 dark:text-gray-400 text-sm sm:text-base">Aucun client trouvé</div>
                       )}
                     </div>
                   </div>
@@ -484,7 +484,7 @@ export default function ModifyCommandeVentes() {
 
             {/* Ordre de Ventes Fields */}
             <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-              <h2 className="text-lg sm:text-xl font-semibold mb-4 text-gray-900 dark:text-white">Sales Orders</h2>
+              <h2 className="text-lg sm:text-xl font-semibold mb-4 text-gray-900 dark:text-white">Bons de Commande</h2>
               {ordreVentes.map((ordreVente, index) => (
                 <Card key={index} className="mb-4 p-4 sm:p-6">
                   <div className="space-y-4">
@@ -492,7 +492,7 @@ export default function ModifyCommandeVentes() {
                       <div className="mb-2 block">
                         <Label
                           htmlFor={`reservation-${index}`}
-                          value="Reservation Number (Optional)"
+                          value="Numéro de Réservation (Optionnel)"
                           className="text-gray-900 dark:text-white"
                         />
                       </div>
@@ -501,7 +501,7 @@ export default function ModifyCommandeVentes() {
                         type="text"
                         value={ordreVente.N_de_réservation}
                         onChange={(e) => handleOrdreVenteChange(index, 'N_de_réservation', e.target.value)}
-                        placeholder="Enter reservation number"
+                        placeholder="Entrez le numéro de réservation"
                         disabled={loading}
                         className="text-sm sm:text-base"
                       />
@@ -510,7 +510,7 @@ export default function ModifyCommandeVentes() {
                       <div className="mb-2 block">
                         <Label
                           htmlFor={`products-${index}`}
-                          value="Products"
+                          value="Produits"
                           className="text-gray-900 dark:text-white"
                         />
                       </div>
@@ -529,7 +529,7 @@ export default function ModifyCommandeVentes() {
                                 icon={HiSearch}
                                 value={produitSearches[index]}
                                 onChange={(e) => handleProduitSearchChange(index, e.target.value)}
-                                placeholder="Search products..."
+                                placeholder="Rechercher des produits..."
                                 className="mb-2 text-sm sm:text-base"
                               />
                             </div>
@@ -551,7 +551,7 @@ export default function ModifyCommandeVentes() {
                                 </div>
                               ))}
                               {getFilteredProduits(index).length === 0 && (
-                                <div className="px-3 py-2 text-gray-500 dark:text-gray-400 text-sm sm:text-base">No products found</div>
+                                <div className="px-3 py-2 text-gray-500 dark:text-gray-400 text-sm sm:text-base">Aucun produit trouvé</div>
                               )}
                             </div>
                           </div>
@@ -584,7 +584,7 @@ export default function ModifyCommandeVentes() {
                       <div className="mb-2 block">
                         <Label
                           htmlFor={`operator-${index}`}
-                          value="Operator"
+                          value="Opérateur"
                           className="text-gray-900 dark:text-white"
                         />
                       </div>
@@ -605,7 +605,7 @@ export default function ModifyCommandeVentes() {
                                 icon={HiSearch}
                                 value={operateurSearches[index]}
                                 onChange={(e) => handleOperateurSearchChange(index, e.target.value)}
-                                placeholder="Search operators..."
+                                placeholder="Rechercher des opérateurs..."
                                 className="mb-2 text-sm sm:text-base"
                               />
                             </div>
@@ -628,7 +628,7 @@ export default function ModifyCommandeVentes() {
                                 </div>
                               ))}
                               {getFilteredOperateurs(index).length === 0 && (
-                                <div className="px-3 py-2 text-gray-500 dark:text-gray-400 text-sm sm:text-base">No operators found</div>
+                                <div className="px-3 py-2 text-gray-500 dark:text-gray-400 text-sm sm:text-base">Aucun opérateur trouvé</div>
                               )}
                             </div>
                           </div>
@@ -639,7 +639,7 @@ export default function ModifyCommandeVentes() {
                       <div className="mb-2 block">
                         <Label
                           htmlFor={`quantity-${index}`}
-                          value="Quantity"
+                          value="Quantité"
                           className="text-gray-900 dark:text-white"
                         />
                       </div>
@@ -657,7 +657,7 @@ export default function ModifyCommandeVentes() {
                       <div className="flex justify-end">
                         <Button type="button" color="failure" size="sm" onClick={() => removeOrdreVente(index)} disabled={loading}>
                           <HiTrash className="mr-2 h-5 w-5" />
-                          Remove Sales Order
+                          Supprimer le Bon de Commande
                         </Button>
                       </div>
                     )}
@@ -666,14 +666,14 @@ export default function ModifyCommandeVentes() {
               ))}
               <Button type="button" color="blue" onClick={addOrdreVente} disabled={loading} className="w-full sm:w-auto mb-4">
                 <HiPlus className="mr-2 h-5 w-5" />
-                Add Sales Order
+                Ajouter un Bon de Commande
               </Button>
             </div>
 
             {/* Submit Button */}
             <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
               <Button type="submit" disabled={loading} color="success" className="w-full sm:w-auto">
-                {loading ? 'Saving Changes...' : 'Save Changes'}
+                {loading ? 'Enregistrement des modifications...' : 'Enregistrer les modifications'}
               </Button>
             </div>
           </form>

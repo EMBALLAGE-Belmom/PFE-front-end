@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { submitContactForm } from "@/app/lib/api"; // Adjust the path to your Api.js
-
+import Image from "next/image";
+import Logo from "@/public/LogoContact.svg"; // Adjust the path to your logo image
 export default function ContactForm() {
   const [formData, setFormData] = useState({
     Société: "",
@@ -52,7 +53,7 @@ export default function ContactForm() {
   };
 
   return (
-    <div className="flex flex-col md:flex-row justify-center items-start gap-10 p-8">
+    <div  className="flex flex-col md:flex-row justify-center items-start gap-10 p-8">
       {/* Formulaire à gauche */}
       <div className="w-full md:w-1/2">
         <form onSubmit={handleSubmit} className="max-w-md mx-auto">
@@ -136,12 +137,10 @@ export default function ContactForm() {
 
       {/* Logo + carte à droite */}
       <div className="w-full md:w-1/2 flex flex-col items-center gap-6">
-        <img src="/logo.png" alt="Logo de la société" className="w-60 h-auto" />
-
+        <Image src={Logo } width={"auto"} alt="Logo de la société" className="w-60 h-auto" />
         <iframe
           title="Localisation"
-          src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d925.0042682470446!2d-7.5260925717291!3d33.60095791648725!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sfr!2sma!4v1747441158167!5m2!1sfr!2sma"
-          width="100%"
+src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d10350.451531106632!2d-7.543429576893115!3d33.599546633363374!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMzPCsDM1JzU4LjQiTiA3wrAzMSczMC4wIlc!5e1!3m2!1sfr!2sma!4v1748905254349!5m2!1sfr!2sma"          width="100%"
           height="300"
           style={{ border: 0 }}
           allowFullScreen=""

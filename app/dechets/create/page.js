@@ -7,6 +7,8 @@ import Navbar_Dashboard from '@/components/Navbar_Dashboard';
 import { HiPlus } from 'react-icons/hi';
 import SearchableSelect from '@/components/SearchableSelect';
 import "@/app/dechets/create/page.css"
+import Link from 'next/link';
+import { HiArrowLeft } from 'react-icons/hi2';
 export default function CreateDechet() {
   const [produits, setProduits] = useState([]);
   const [formData, setFormData] = useState({ Produit: '', quantite: '' });
@@ -41,7 +43,7 @@ export default function CreateDechet() {
         });
         setProduits(response.data);
       } catch (error) {
-        setError('Failed to fetch produits');
+        setError('Échec de la récupération des produits');
         setTimeout(() => setError(''), 3000);
       }
     };
@@ -78,14 +80,14 @@ export default function CreateDechet() {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      setSuccess('Déchet created successfully!');
+      setSuccess('Déchet créé avec succès!');
       setFormData({ Produit: '', quantite: '' });
       setTimeout(() => {
         setSuccess('');
         router.push('/dechets');
       }, 2000);
     } catch (error) {
-      setError(error.response?.data?.detail || 'Failed to create déchet');
+      setError(error.response?.data?.detail || 'Échec de la création du déchet');
       setTimeout(() => setError(''), 3000);
     } finally {
       setLoading(false);
@@ -95,7 +97,7 @@ export default function CreateDechet() {
   // Prepare options for SearchableSelect
   const produitOptions = produits.map((produit) => ({
     value: produit.id.toString(),
-    label: `${produit.nom} (Ref: ${produit.Référence})`,
+    label: `${produit.nom} (Réf: ${produit.Référence})`,
   }));
 
   return (
@@ -108,23 +110,29 @@ export default function CreateDechet() {
           </div>
         )}
         <div className="p-6 bg-white/80 dark:bg-gray-800/80 backdrop-blur-lg border border-gray-200/50 dark:border-gray-700/50 rounded-xl shadow-xl transition-all duration-300">
+        <Link href="/dechets">
+         <HiArrowLeft />
+            <Button>
+              Retourner au déchets
+            </Button>
+            </Link>
           <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Create New Déchet</h1>
-          
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Créer un Nouveau Déchet</h1>
           </div>
 
           {error && (
             <Alert color="failure" onDismiss={() => setError('')} className="mb-6">
-              <span className="font-medium">Error!</span> {error}
+              <span className="font-medium">Erreur!</span> {error}
             </Alert>
           )}
           {success && (
             <Alert color="success" onDismiss={() => setSuccess('')} className="mb-6">
-              <span className="font-medium">Success!</span> {success}
+              <span className="font-medium">Succès!</span> {success}
             </Alert>
           )}
 
           <form onSubmit={handleSubmit} className="grid gap-6 max-w-md mx-auto">
+            
             <div>
               <SearchableSelect
                 id="Produit"
@@ -133,13 +141,13 @@ export default function CreateDechet() {
                 onChange={handleInputChange}
                 required
                 options={produitOptions}
-                placeholder="Select a product"
-                labelValue="Select Product"
+                placeholder="Sélectionner un produit"
+                labelValue="Sélectionner un Produit"
                 className="w-full bg-white/50 dark:bg-gray-700/50 border-gray-300/50 dark:border-gray-600/50 focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 transition-all duration-300"
               />
             </div>
             <div>
-              <Label htmlFor="quantite" value="Quantity" className="text-gray-900 dark:text-white mb-2 block" />
+              <Label htmlFor="quantite" value="Quantité" className="text-gray-900 dark:text-white mb-2 block" />
               <TextInput
                 id="quantite"
                 name="quantite"
@@ -148,7 +156,7 @@ export default function CreateDechet() {
                 value={formData.quantite}
                 onChange={handleInputChange}
                 required
-                placeholder="Enter quantity"
+                placeholder="Entrez la quantité"
                 className="w-full bg-white/50 dark:bg-gray-700/50 border-gray-300/50 dark:border-gray-600/50 focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 transition-all duration-300"
               />
             </div>
@@ -160,7 +168,7 @@ export default function CreateDechet() {
               className="mt-4 transition-all duration-300 hover:scale-105"
             >
               <HiPlus className="mr-2 h-5 w-5" />
-              Create Déchet
+              Créer le Déchet
             </Button>
           </form>
         </div>

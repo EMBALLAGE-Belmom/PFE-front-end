@@ -229,7 +229,7 @@ export default function ModifyClientForm() {
       // Delete removed operators
       const deletePromises = operatorsToDelete.map(async (opId) => {
         console.log('DELETE /opérateurs/', opId);
-        const response = await api.delete(`/clients/opérateurs/${opId}/`, {
+        const response = await api.delete(`/clients/opérateur/${opId}/`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         console.log(`DELETE /opérateurs/${opId} Response:`, response.data);
@@ -297,10 +297,28 @@ export default function ModifyClientForm() {
       
       <div className="container mx-auto px-4 py-8">
         <Card className="max-w-5xl mx-auto overflow-hidden shadow-lg border-0 dark:border-gray-700">
+                 <button
+            className="mb-4 w-fit sm:mb-6 px-3 sm:px-4 py-2 bg-blue-500 dark:bg-gray-700 text-gray-100 dark:text-gray-200 rounded-lg flex items-center hover:bg-blue-700 dark:hover:bg-gray-600 transition-colors duration-200 text-sm sm:text-base"
+            onClick={() => router.push("/Clients")}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-4 sm:h-5 w-4 sm:w-5 mr-2 text-gray-300 dark:text-gray-300"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fillRule="evenodd"
+                d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
+                clipRule="evenodd"
+              />
+            </svg>
+            <span className="font-medium">Retour</span>
+          </button>
           <div className="bg-indigo-600 dark:bg-indigo-700 p-6 text-white">
             <h1 className="text-3xl font-bold flex items-center">
               <HiOfficeBuilding className="mr-3 h-8 w-8" />
-              Modification d'un Client
+              Modification d&apos;un Client
             </h1>
             <p className="mt-2 text-indigo-100 dark:text-indigo-200">
               Modifiez les détails ci-dessous pour mettre à jour le compte client
@@ -339,14 +357,14 @@ export default function ModifyClientForm() {
                 <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border border-gray-100 dark:border-gray-700">
                   <h2 className="text-xl font-bold mb-6 text-gray-800 dark:text-white flex items-center border-b pb-3 border-gray-200 dark:border-gray-700">
                     <HiOfficeBuilding className="mr-2 h-6 w-6 text-indigo-600 dark:text-indigo-400" />
-                    Informations sur l'Entreprise
+                    Informations sur l&apos;Entreprise
                   </h2>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                       <Label htmlFor="societe" value="Nom de l'Entreprise" className="text-gray-700 dark:text-gray-300 font-medium flex items-center">
                         <HiIdentification className="mr-2 h-5 w-5 text-indigo-500" />
-                        Nom de l'Entreprise
+                        Nom de l&apos;Entreprise
                       </Label>
                       <TextInput
                         id="societe"
@@ -419,7 +437,7 @@ export default function ModifyClientForm() {
                   <div className="mt-6">
                     <Label htmlFor="image" value="Logo de l'Entreprise" className="text-gray-700 dark:text-gray-300 font-medium flex items-center">
                       <HiPhotograph className="mr-2 h-5 w-5 text-indigo-500" />
-                      Logo de l'Entreprise (Optionnel)
+                      Logo de l&apos;Entreprise (Optionnel)
                     </Label>
                     <div className="mt-1 flex items-center">
                       <FileInput
