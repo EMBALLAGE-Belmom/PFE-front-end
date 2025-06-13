@@ -146,7 +146,7 @@ export default function DechetsList() {
         Référence: dechet.Produit?.Référence || 'N/A',
         Quantité: dechet.quantite ?? 0,
         'Prix Unitaire': dechet.Produit?.prix_unitaire ?? 'N/A',
-        Coût: dechet.Produit?.cost ?? 'N/A',
+        Coût: dechet.Produit?.prix_unitaire * dechet.quantite ?? 'N/A',
         'Date de Création': formatDate(dechet.date_de_création) || 'N/A',
       }));
       const csv = Papa.unparse(csvData, { quotes: true, delimiter: ',', header: true, encoding: 'utf-8' });
@@ -167,7 +167,7 @@ export default function DechetsList() {
 
   const totalDechets = filteredDechets.length;
   const totalQuantity = filteredDechets.reduce((sum, dechet) => sum + (dechet.quantite || 0), 0);
-  const totalCost = filteredDechets.reduce((sum, dechet) => sum + (dechet.Produit?.cost || 0), 0);
+  const totalCost = filteredDechets.reduce((sum, dechet) => sum + (dechet.Produit?.prix_unitaire * dechet.quantite || 0), 0);
 
   if (loading && !dechets.length) {
     return (
@@ -382,7 +382,7 @@ export default function DechetsList() {
                       </td>
                       <td className="px-6 py-4">
                         <div className="text-sm">
-                          <p className="font-medium text-gray-900 dark:text-white">{dechet.Produit?.cost ?? 'N/A'} MAD</p>
+                          <p className="font-medium text-gray-900 dark:text-white">{dechet.quantite * dechet.Produit?.prix_unitaire ?? 'N/A'} MAD</p>
                           <p className="text-gray-500 dark:text-gray-400">Unit: {dechet.Produit?.prix_unitaire ?? 'N/A'} MAD</p>
                         </div>
                       </td>

@@ -395,7 +395,7 @@ export default function ModifyCommandeVentes() {
         </div>
       )}
       <Card className="max-w-4xl my-6 mx-auto p-4 sm:p-6">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-6">Modifier le Bon de Commande</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-6">Modifier Commande de Vente  </h1>
 
         {error && (
           <div className="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-red-800/20 dark:text-red-400">

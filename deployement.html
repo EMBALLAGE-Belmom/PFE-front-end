@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="user-scalable=no,initial-scale=1,minimum-scale=1,maximum-scale=1">
+        <meta name="google" content="notranslate">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <link rel="stylesheet" href="//assets.s-bol.com/nl/static/assets/css/core.min.d0079186e80626ced960.css" />
+        <link rel="stylesheet" href="//assets.s-bol.com/nl/static/assets/vendor/kobo-epub/styles/kobo.jsepubreader.css" />
+        <script src="//assets.s-bol.com/nl/static/assets/vendor/kobo-epub/jquery.3.5.0.min.js"></script>
+        <script src="//assets.s-bol.com/nl/static/assets/vendor/kobo-epub/underscore.1.10.2.min.js"></script>
+        <script src="//assets.s-bol.com/nl/static/assets/vendor/kobo-epub/backbone.1.4.0.min.js"></script>
+        <script src="//assets.s-bol.com/nl/static/assets/vendor/kobo-epub/require.2.1.8.min.js"></script>
+        <script src="//assets.s-bol.com/nl/static/assets/vendor/kobo-epub/bootstrap.3.0.3.min.js"></script>
+
+        <title>The Mind inkijk exemplaar</title>
+    </head>
+        <body class="modal--is-open">
+        <div class="modal fade" id="basicModal" tabindex="-1" role="dialog"
+             aria-labelledby="basicModal" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-body">
+                        <div class="u-mt--1"></div>
+                        <div id="previewer"></div>
+                        <div id="endOfPreview" class="hidden">
+                            <h2 class="endOfPreviewTitle"></h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script type="text/javascript">
+            function postMessage2(msg) {
+                var target = parent.postMessage ? parent : (parent.document.postMessage ? parent.document : undefined);
+                if (typeof target != "undefined"){
+                    target.postMessage(msg,'*');
+                }
+            }
+
+            window.addEventListener('message', function (e) {
+                // Get the sent data
+                const data = e.data;
+                switch(data) {
+                    case "next-page": 
+                        clickRightControlButton();
+                        break;
+                    case "previous-page": 
+                        clickLeftControlButton();
+                        break;
+                    case "zoom-in":
+                        previewerContext.IncreaseFont()
+                        break;
+                    case "zoom-out":
+                        previewerContext.DecreaseFont();
+                        break;
+                }
+            });
+
+            jQuery(document).ready(function () {
+                jQuery('#basicModal').modal({show:true, backdrop: false, keyboard: false});
+                OpenPreviewer();
+            });
+
+            jQuery(document).bind('keydown', function(e) {
+                if(e.which === 37) {
+                    //left key pressed
+                    clickLeftControlButton();
+                } else if(e.which === 39) {
+                    //right key pressed
+                    clickRightControlButton();
+                } else if (e.keyCode === 27) {
+                    postMessage2('closeEpubPreview');
+                }
+            });
+
+            var previewerContext;
+            require.config({
+                paths: {
+                    "kobo.jsepubreader": "https://assets.s-bol.com/nl/static/assets/vendor/kobo-epub/kobo.jsepubreader.min",
+                }
+            });
+            function showSpinner() {
+                jQuery("#previewer").after('<div class="spinnerClass"><img src="//assets.s-bol.com/nl/upload/images/kobo-preview/loader.gif"></div>');
+            }
+
+            function hideSpinner() {
+                jQuery(".spinnerClass").remove();
+            }
+
+            function showCallToAction() {
+                jQuery("#previewer").hide();
+                jQuery("#endOfPreview").removeClass("hidden");
+            }
+
+            function hideCallToAction() {
+                previewerContext.RefreshLayout();
+                jQuery("#previewer").show();
+                jQuery("#endOfPreview").addClass("hidden");
+            }
+
+            function clickLeftControlButton() {
+                if (previewerContext.IsLeftToRight()) {
+                    previewerContext.PreviousPage();
+                } else {
+                    previewerContext.NextPage();
+                }
+            }
+
+            function clickRightControlButton() {
+                if (previewerContext.IsRightToLeft()) {
+                    previewerContext.PreviousPage();
+                } else {
+                    previewerContext.NextPage();
+                }
+            }
+
+            function OpenPreviewer() {
+                showSpinner();
+
+                //Ensure that call to action is hidden
+                jQuery("#endOfPreview").addClass("hidden");
+                jQuery("#previewer").show();
+
+                require(['kobo.jsepubreader'], function (p) {
+                    //Set the previewer to the page variable previewerContext so that it can be referenced later on.
+                    previewerContext = p;
+
+                    //Define the previewer options and use them to load the Previewer
+                    var epub = 'https://getbook.kobo.com/koboid-prod-public/draft2digital_ipp-epub-ed2d8bea-5882-43a4-9227-ce8b2a0cc2ce.epub';
+                    var options = {
+                        containerSelector: '#previewer',
+                        onReaderInitialized: function() {
+                            showingCallToAction = false;
+                            hideSpinner();
+                        },
+                        onReaderPrevPage : function() {
+                            if (showingCallToAction) {
+                                showingCallToAction = false;
+                                hideCallToAction();
+                                return false;
+                            }
+                            return true;
+                        },
+                        onReaderEndOfBook: function() {
+                            if (!showingCallToAction) {
+                                showingCallToAction = true;
+                                showCallToAction();
+                            }
+                        }
+                    };
+
+                    p.LoadUI(epub, options);
+                });
+            }
+
+            function unloadPreviewer() {
+                if (previewerContext) {
+                    previewerContext.UnloadUI();
+                }
+            }
+        </script>
+    <script src="/.well-known/sbsd/b97c90?v=ce502b37-222a-2a40-d2d0-b64a481458dd" defer></script></body>
+</html>

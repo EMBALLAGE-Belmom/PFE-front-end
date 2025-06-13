@@ -15,6 +15,7 @@ import {
   Package2,
   Factory
 } from "lucide-react";
+import { FaRobot } from "react-icons/fa6";
 
 export default function Navbar_Dashboard(props) {
   const router = useRouter();
@@ -27,11 +28,8 @@ export default function Navbar_Dashboard(props) {
   const indicatorRef = useRef(null);
 
   const navItems = [
-    { href: "/Produits", label: "Produits", icon: Package2 },
-    { href: "/fabrications", label: "Fabrications", icon: Factory },
-    { href: "/stocks", label: "Stocks", icon: Archive },
-    { href: "/AchatsCommandes", label: "Achats", icon: ShoppingCart },
-    { href: "/CommandesVentes", label: "Ventes", icon: TrendingUp },
+    { href: "/chat", label: "ChatBot", icon: FaRobot },
+
   ];
 
   useEffect(() => {

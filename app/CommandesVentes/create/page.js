@@ -188,7 +188,7 @@ export default function CreateCommandeVentes() {
   // Get selected product names for display
   const getSelectedProductNames = (index) => {
     const selectedProducts = produits.filter((produit) => ordreVentes[index].produits.includes(produit.id));
-    if (selectedProducts.length === 0) return 'Select products';
+    if (selectedProducts.length === 0) return 'Selectionner Produit';
     if (selectedProducts.length === 1) return selectedProducts[0].nom;
     return `${selectedProducts[0].nom} + ${selectedProducts.length - 1} more`;
   };
@@ -196,13 +196,13 @@ export default function CreateCommandeVentes() {
   // Get selected operator name
   const getSelectedOperateurName = (index) => {
     const selectedOperateur = operateurs.find((op) => op.id === parseInt(ordreVentes[index].operateurId));
-    return selectedOperateur ? `${selectedOperateur.prenom} ${selectedOperateur.nom}` : 'Select an operator';
+    return selectedOperateur ? `${selectedOperateur.prenom} ${selectedOperateur.nom}` : 'Selectionner un opérateur';
   };
 
   // Get selected client name
   const getSelectedClientName = () => {
     const selectedClient = clients.find((c) => c.id === parseInt(clientId));
-    return selectedClient ? selectedClient.société : 'Select a client';
+    return selectedClient ? selectedClient.société : 'Selectionner un client';
   };
 
   // Handle form submission
@@ -219,7 +219,7 @@ export default function CreateCommandeVentes() {
       return;
     }
     if (!clientId) {
-      setError('Please select a client');
+      setError('SVP selectionner un  client');
       setLoading(false);
       return;
     }
@@ -322,7 +322,7 @@ export default function CreateCommandeVentes() {
         <Navbar_Dashboard link="" logout={handleLogout} />
       ) : (
         <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 shadow-md flex justify-between items-center">
-          <span className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Sales App</span>
+          <span className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white"></span>
           <button
             onClick={handleLogout}
             className="text-sm sm:text-base text-blue-600 dark:text-blue-400 hover:underline"
@@ -332,7 +332,7 @@ export default function CreateCommandeVentes() {
         </div>
       )}
       <Card className="max-w-4xl my-6 mx-auto p-4 sm:p-6">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-6">Create New Sales Order</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-6">Créer Commande de Vente</h1>
 
         {error && (
           <div className="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-red-800/20 dark:text-red-400">
@@ -364,7 +364,7 @@ export default function CreateCommandeVentes() {
               type="text"
               value={nomCommande}
               onChange={(e) => setNomCommande(e.target.value)}
-              placeholder="Enter sales order name"
+              placeholder="Saisir une commande de vente"
               required
               disabled={loading}
               className="text-sm sm:text-base"
@@ -425,7 +425,7 @@ export default function CreateCommandeVentes() {
 
           {/* Ordre de Ventes Fields */}
           <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-            <h2 className="text-lg sm:text-xl font-semibold mb-4 text-gray-900 dark:text-white">Sales Orders</h2>
+            <h2 className="text-lg sm:text-xl font-semibold mb-4 text-gray-900 dark:text-white">Commande de Ventes</h2>
             {ordreVentes.map((ordreVente, index) => (
               <Card key={index} className="mb-4 p-4 sm:p-6">
                 <div className="space-y-4">
@@ -442,7 +442,7 @@ export default function CreateCommandeVentes() {
                       type="text"
                       value={ordreVente.N_de_réservation}
                       onChange={(e) => handleOrdreVenteChange(index, 'N_de_réservation', e.target.value)}
-                      placeholder="Enter reservation number"
+                      placeholder="Saisir un numéro de réservation"
                       disabled={loading}
                       className="text-sm sm:text-base"
                     />
@@ -470,7 +470,7 @@ export default function CreateCommandeVentes() {
                               icon={HiSearch}
                               value={produitSearches[index]}
                               onChange={(e) => handleProduitSearchChange(index, e.target.value)}
-                              placeholder="Search products..."
+                              placeholder="Search Produit..."
                               className="mb-2 text-sm sm:text-base"
                             />
                           </div>
@@ -492,7 +492,7 @@ export default function CreateCommandeVentes() {
                               </div>
                             ))}
                             {getFilteredProduits(index).length === 0 && (
-                              <div className="px-3 py-2 text-gray-500 dark:text-gray-400 text-sm sm:text-base">No products found</div>
+                              <div className="px-3 py-2 text-gray-500 dark:text-gray-400 text-sm sm:text-base">No Produit found</div>
                             )}
                           </div>
                         </div>
@@ -598,7 +598,7 @@ export default function CreateCommandeVentes() {
                     <div className="flex justify-end">
                       <Button type="button" color="failure" size="sm" onClick={() => removeOrdreVente(index)} disabled={loading}>
                         <HiTrash className="mr-2 h-5 w-5" />
-                        Remove Sales Order
+                        Remove Commande de Vente
                       </Button>
                     </div>
                   )}
@@ -607,14 +607,14 @@ export default function CreateCommandeVentes() {
             ))}
             <Button type="button" color="blue" onClick={addOrdreVente} disabled={loading} className="w-full sm:w-auto mb-4">
               <HiPlus className="mr-2 h-5 w-5" />
-              Add Sales Order
+              Add Commande de Vente
             </Button>
           </div>
 
           {/* Submit Button */}
           <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
             <Button type="submit" disabled={loading} color="success" className="w-full sm:w-auto">
-              {loading ? 'Creating Sales Order...' : 'Create Sales Order'}
+              {loading ? 'Création Commande de Vente...' : 'Créer Commande de Vente'}
             </Button>
           </div>
         </form>
