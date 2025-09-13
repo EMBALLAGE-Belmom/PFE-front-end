@@ -16,7 +16,7 @@
     "@langchain/mistralai": "^0.2.0",
     "@tavily/core": "^0.5.6",
     "apexcharts": "^4.7.0",
-    "axios": "^1.9.0",
+    "axios": "^1.12.1",
     "chart.js": "^4.4.9",
     "flowbite": "^3.1.2",
     "flowbite-react": "^0.11.7",
